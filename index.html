@@ -6,11 +6,12 @@
 <title>Трекер</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:#f5f6f8;--card:#fff;--ink:#111418;--mut:#6b7480;--acc:#2f5bff;--ai:#fff;--g:#2fa866;--y:#e5a813;--r:#d9534f;--ln:#e3e6ea;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1014;--card:#171b21;--ink:#eceff3;--mut:#8a94a1;--acc:#7c9bff;--ai:#0b1020;--g:#3ccf84;--y:#f0bd3a;--r:#f27872;--ln:#262c35;color-scheme:dark}}
+:root{--bg:#f5f6f8;--card:#fff;--ink:#111418;--mut:#6b7480;--acc:#2f5bff;--ai:#fff;--g:#2fa866;--y:#e5a813;--r:#d9534f;--ln:#e3e6ea;--cb:#9a64d6;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1014;--card:#171b21;--ink:#eceff3;--mut:#8a94a1;--acc:#7c9bff;--ai:#0b1020;--g:#3ccf84;--y:#f0bd3a;--r:#f27872;--ln:#262c35;--cb:#bf93ee;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 #app{max-width:1000px;margin:0 auto;padding:16px 16px 96px}
+#app,#sh{overflow-wrap:break-word}
 h1{font-size:28px;margin:.2em 0 .5em;letter-spacing:-.02em}h2{font-size:20px;margin:0 0 12px}
 .card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px;margin:0 0 12px}
 .card.hl,.cell.hl{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
@@ -35,7 +36,7 @@ textarea{height:90px;font:12px monospace}
 .c.t{outline:2px solid var(--ink);outline-offset:1px}
 .c.d::after{content:"";position:absolute;right:5px;top:5px;width:6px;height:6px;border-radius:50%;background:var(--ink)}
 #nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px)}
-#nav{overflow-x:auto;scrollbar-width:none}#nav::-webkit-scrollbar{display:none}#nav button{flex:1 0 auto;width:auto;font-size:14px;white-space:nowrap;padding:14px 8px;border:0;border-radius:0;margin:0;background:none;color:var(--mut);box-shadow:inset 0 3px 0 transparent}#nav button.on{color:var(--acc);font-weight:700;box-shadow:inset 0 3px 0 var(--acc)}
+#nav{overflow-x:auto;scrollbar-width:none}#nav::-webkit-scrollbar{display:none}#nav button{flex:1 0 auto;width:auto;font-size:14px;white-space:nowrap;padding:14px 6px;border:0;border-radius:0;margin:0;background:none;color:var(--mut);box-shadow:inset 0 3px 0 transparent}#nav button.on{color:var(--acc);font-weight:700;box-shadow:inset 0 3px 0 var(--acc)}
 #sh{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}#sh.o{display:flex}
 #sh>div{background:var(--card);width:100%;max-width:480px;border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto}
 @media(min-width:900px){
@@ -95,11 +96,24 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .gr{display:block;width:36px;height:4px;border-radius:999px;background:var(--ln);margin:-8px auto 14px}
 .mc{position:relative}#pfd:empty{display:none}.flip{display:inline-block;transform:scaleX(-1)}#em{color:var(--r);margin:0 0 6px}#em:empty{display:none}
 @media(min-width:900px){.gr{display:none}.run{max-width:560px;margin:0 auto}}
+.fdr{display:flex;align-items:center;gap:6px}.fdr input{flex:1;min-width:0;text-align:center;margin:4px 0}.fdr .nv{margin:0;width:44px;min-height:44px;font-size:26px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:14px}.fi{min-width:0}.fi .row{font-size:14px;gap:4px}.fi b{font-size:17px;font-variant-numeric:tabular-nums}.fi b span{font-weight:500;font-size:13px;color:var(--mut)}
+.fbar{height:10px;border-radius:999px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--ln);margin:6px 0 4px;overflow:hidden}.fbar i{display:block;height:100%;border-radius:999px;transition:width .3s}
+.fm{padding:8px 14px 6px}.fh{display:flex;align-items:center;gap:8px;min-height:40px;margin:0;padding:4px 0;border:0;border-radius:0;background:none;text-align:left;font-weight:700}.fs{margin:0 0 4px}
+.fe{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline;min-height:0;margin:0;padding:9px 0;border:0;border-top:1px solid var(--ln);border-radius:0;background:none;text-align:left}.fe .fen{min-width:0;overflow-wrap:anywhere}.fe b{font-variant-numeric:tabular-nums}.fe .mut{grid-column:1/-1}
+.pk{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;margin:4px 0}.pk .mut{font-size:12px}
+#fpl,#fpl2{max-height:46vh;overflow:auto;margin:0 0 8px}
+@media(prefers-reduced-motion:reduce){.fbar i{transition:none}}
+@media(max-width:380px){#nav button{font-size:13px;padding:14px 4px}}
+@media(max-width:340px){#nav button{font-size:12px;padding:14px 3px}}
+.gbar{position:relative}.gbar u{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--card);text-decoration:none}
+.gmk{position:relative;height:16px;margin-top:12px}.gmk span{position:absolute;top:0;transform:translateX(-50%);font-size:12px;line-height:16px;color:var(--mut);font-variant-numeric:tabular-nums}.gmk span.r{color:var(--acc);font-weight:700}.goal.ok .gmk span.r{color:var(--g)}
+.gnx{margin-top:6px;font-size:13px}
 </style>
 </head>
 <body>
 <div id="app"></div>
-<div id="nav"><button data-a="tab" data-t="home">Главная</button><button data-a="tab" data-t="tr">Тренировки</button><button data-a="tab" data-t="stat">Статистика</button><button data-a="tab" data-t="prof">Профиль</button></div>
+<div id="nav"><button data-a="tab" data-t="home">Главная</button><button data-a="tab" data-t="food">Еда</button><button data-a="tab" data-t="tr">Тренировки</button><button data-a="tab" data-t="stat">Статистика</button><button data-a="tab" data-t="prof">Профиль</button></div>
 <div id="sh"></div>
 <div id="toast" role="status"></div>
 <script>
@@ -110,15 +124,16 @@ const add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
 const diff=(a,b)=>Math.round((dt(a)-dt(b))/864e5);
 const dlab=s=>dt(s).toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
 const bad=(l,m)=>{let f=false;l.forEach(([s,ok])=>{const e=$(s);if(e)e.style.borderColor=ok?'':'var(--r)';if(!ok)f=true});if(f){const e=$('#em');if(e)e.textContent=m;else toast(m)}return f};
-const num=v=>{v=String(v).replace(',','.').trim();const n=parseFloat(v);return v===''||isNaN(n)||n<0?null:n};
+const num=v=>{v=String(v).replace(',','.').trim();if(!/^(\d+\.?\d*|\.\d+)$/.test(v))return null;const n=parseFloat(v);return isFinite(n)?n:null};
+const repv=e=>{const v=String(e.value).trim();return /^\d{1,4}$/.test(v)?+v:NaN};
 const sg=n=>n==null?'—':(n>0?'+':n<0?'−':'')+String(Math.abs(fm(n))).replace('.',',');
-const DEF=()=>({v:1,goals:[],days:{},meas:{},set:{eve:'22:00',per:28},cats:['Руки','Ноги','Грудь','Спина','Плечи'].map((n,i)=>({id:'c'+(i+1),n})),ex:[],pl:[],ses:[],pf:{}});
+const DEF=()=>({v:1,goals:[],days:{},meas:{},set:{eve:'22:00',per:28},cats:['Руки','Ноги','Грудь','Спина','Плечи'].map((n,i)=>({id:'c'+(i+1),n})),ex:[],pl:[],ses:[],pf:{},fp:[],fl:{}});
 let D=DEF(),ui={tab:'home',sv:'',cal:false,mo:0,hb:false},cerr=false;
 /* --- хранилище: Telegram CloudStorage (кусками, пишутся только изменённые) + копия в браузере --- */
 const TG=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData?Telegram.WebApp:null,CS=TG&&TG.CloudStorage;
 const cs=(m,...a)=>new Promise((ok,no)=>CS[m](...a,(e,r)=>e?no(e):ok(r)));
 let sent=[];
-const ser=()=>JSON.stringify({ts:D.ts,v:D.v,set:D.set,goals:D.goals,cats:D.cats,ex:D.ex,pl:D.pl,arch:D.arch,meas:D.meas,pf:D.pf,ses:D.ses,days:D.days});
+const ser=()=>JSON.stringify({ts:D.ts,v:D.v,set:D.set,goals:D.goals,cats:D.cats,ex:D.ex,pl:D.pl,arch:D.arch,meas:D.meas,pf:D.pf,ses:D.ses,days:D.days,fp:D.fp,fl:D.fl});
 async function pull(){const n=+(await cs('getItem','n'))||0;if(!n)return null;const ks=Array.from({length:n},(_,i)=>'d'+i),r=await cs('getItems',ks);return ks.map((k,i)=>Array.isArray(r)?r[i]:r[k])}
 async function persist(){
  const s=ser();try{localStorage.setItem('wt2',s)}catch(e){}
@@ -134,7 +149,7 @@ let q=Promise.resolve();const save=()=>{if(!D.set.t0)D.set.t0=today();D.ts=Date.
 const adopt=s=>{const o=JSON.parse(s);D=Object.assign(DEF(),o);D.set=Object.assign(DEF().set,o.set);mig()};
 async function load(){
  let s=null,cloud=false;
- if(CS){try{const v=await pull();if(v){s=v.join('');sent=v;cloud=true}}catch(e){cerr=true}}
+ if(CS){try{const v=await Promise.race([pull(),new Promise((_,no)=>setTimeout(()=>no('timeout'),7000))]);if(v){s=v.join('');sent=v;cloud=true}}catch(e){cerr=true}}
  if(!s){try{s=localStorage.getItem('wt2')}catch(e){}}
  if(s){try{adopt(s);if(mg){mg=false;save()}}catch(e){}}
  if(CS&&!cloud&&s)save()}
@@ -177,12 +192,13 @@ const vWeight=c=>`<div class="card"><div class="row"><b>Вес</b><span class="s
 const sheet=h=>{$('#sh').innerHTML='<div><i class="gr"></i>'+h+'</div>';$('#sh').classList.add('o')},close=()=>$('#sh').classList.remove('o');
 function openDay(ds){
  const t=today();if(ds>t)ds=t;const r=D.days[ds]||{};
- sheet(`<h2>Итоги дня</h2><input type="date" id="sd" value="${ds}" max="${t}"><div class="g3"><label>Вес, кг<input id="f1" inputmode="decimal" value="${r.w??''}"></label><label>Калории<input id="f2" inputmode="numeric" value="${r.k??''}"></label><label>Белок, г<input id="f3" inputmode="numeric" value="${r.p??''}"></label></div><label class="chk"><input type="checkbox" id="f4" ${r.x?'checked':''}> Пропустить день (не напоминать)</label><div class="mut" id="em"></div><button class="pri" data-a="sv">Сохранить</button><button data-a="cl">Отмена</button>`)}
+ sheet(`<h2>Итоги дня</h2><input type="date" id="sd" value="${ds}" max="${t}"><div class="g3"><label>Вес, кг<input id="f1" inputmode="decimal" value="${r.w??''}"></label><label>Калории<input id="f2" inputmode="numeric" value="${r.k??''}"${r.fl?' readonly':''}></label><label>Белок, г<input id="f3" inputmode="numeric" value="${r.p??''}"${r.fl?' readonly':''}></label></div>${r.fl?'<div class="mut" style="margin:-4px 0 10px">Калории и белок посчитаны из дневника еды.</div>':''}<label class="chk"><input type="checkbox" id="f4" ${r.x?'checked':''}> Пропустить день (не напоминать)</label><div class="mut" id="em"></div><button class="pri" data-a="sv">Сохранить</button><button data-a="gof" data-d="${ds}">Дневник еды за этот день</button><button data-a="cl">Отмена</button>`)}
 const clean=o=>{const e={};for(const k in o)if(o[k]!=null)e[k]=o[k];return e};
 const msg=s=>{const e=$('#ms');if(e)e.textContent=s};
 function dwn(name,txt,type){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([name.endsWith('.csv')?'\ufeff'+txt:txt],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){}
  $('#bk').value=txt;msg('Если файл не скачался, скопируйте текст из поля ниже.')}
 function act(a,d,el){
+ if(!R&&(a==='dn'||a==='dn0'||a==='fin'||a==='fin0'||a==='go2')){close();return}
  switch(a){
   case 'day':openDay(d.d);break;
   case 'meas':openMeas(today());break;
@@ -194,7 +210,7 @@ function act(a,d,el){
   case 'sv':{let ds=$('#sd').value||today();if(ds>today())ds=today();
    const w=num($('#f1').value),k=num($('#f2').value),pp=num($('#f3').value);
    if(bad([['#f1',w==null||(w>=20&&w<=400)],['#f2',k==null||k<=20000],['#f3',pp==null||pp<=1000]],'Проверьте числа: вес 20–400 кг, калории до 20 000, белок до 1000 г'))return;
-   const e=clean({w,k,p:pp,x:$('#f4').checked?1:null});
+   const o=D.days[ds]||{},e=clean({w,k:o.fl?o.k:k,p:o.fl?o.p:pp,x:$('#f4').checked?1:null,f:o.f,c:o.c,fl:o.fl,m0:o.m0});
    if(Object.keys(e).length)D.days[ds]=e;else delete D.days[ds];save();close();render();break}
   case 'svm':{let ds=$('#sm').value||today();if(ds>today())ds=today();
    const mv=[1,2,3,4].map(i=>num($('#f'+i).value));
@@ -205,7 +221,7 @@ function act(a,d,el){
    {const k0=num($('#gk').value),p0=num($('#gp').value);if(bad([['#gw',w0==null||(w0>=20&&w0<=400)],['#gk',k0==null||(k0>=500&&k0<=20000)],['#gp',p0==null||p0<=1000]],'Проверьте числа: целевой вес 20–400 кг, калории 500–20 000, белок до 1000 г'))return}
    const g={from:today(),sd:pv&&w0!=null&&pv.w===w0?(pv.sd||pv.from):today(),t:$('#gt').value||null,w:w0,k:num($('#gk').value),p:num($('#gp').value)};
    const i=D.goals.findIndex(x=>x.from===g.from);if(i>=0)D.goals[i]=g;else D.goals.push(g);D.goals.sort((x,y)=>x.from<y.from?-1:1);
-   D.set.eve=$('#ge').value||'22:00';D.set.per=Math.max(1,parseInt($('#gm').value)||28);save();render();flash('[data-a=goals]');break}
+   D.set.eve=$('#ge').value||'22:00';D.set.per=Math.min(365,Math.max(1,parseInt($('#gm').value)||28));save();render();flash('[data-a=goals]');break}
   case 'exj':dwn('trener-backup.json',exportJSON(),'application/json');break;
   case 'exc':dwn('days.csv',csvDays(),'text/csv');break;
   case 'exm':dwn('measurements.csv',csvMeas(),'text/csv');break;
@@ -216,6 +232,7 @@ function act(a,d,el){
 document.addEventListener('click',e=>{if(e.target.id==='sh'){close();return}const b=e.target.closest('[data-a]');if(b){try{TG&&TG.HapticFeedback&&TG.HapticFeedback.impactOccurred('light')}catch(e){}dispatch(b.dataset.a,b.dataset,b)}});
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='sd')openDay(t.value||today());
+ if(t.id==='fdd'){ui.fd=t.value||today();render()}
  if(t.id==='sm')openMeas(t.value||today());
  if(t.id==='pfa'){const d=$('#pfd'),a=ACT[+t.value];if(d)d.textContent=t.value!==''&&a?a[1]:''}
  if(t.id==='fi'&&t.files[0]){const fl=$('#fl');if(fl)fl.textContent=t.files[0].name;const r=new FileReader();r.onload=()=>{$('#bk').value=r.result;msg('Файл прочитан. Теперь нажмите «Загрузить сохранение».')};r.readAsText(t.files[0])}});
@@ -234,7 +251,18 @@ const pcats=p=>[...new Set(p.it.flatMap(b=>b.e.map(e=>exn(e).c)))];
 const modeW=a=>{const m={};let b=null;a.forEach(x=>{m[x.w]=(m[x.w]||0)+1;if(b==null||m[x.w]>m[b])b=x.w});return b};
 const lastW=c=>{for(let i=D.ses.length-1;i>=0;i--){const s=D.ses[i];if(!vs(s).some(x=>x.c===c))continue;if(s.w&&s.w[c]>0)return s.w[c];const a=vs(s).filter(x=>x.c===c&&x.w>0);if(a.length)return modeW(a)}return ''};
 let mg=false;
-function mig(){for(const k in D.meas){const m=D.meas[k];if(m.b!=null){m.bl=m.br=m.b;delete m.b}}D.pl.forEach(p=>{if(!p.from){p.from=today();mg=true}});if(!D.set.t0){D.set.t0=(D.goals[0]&&D.goals[0].from)||today();mg=true}}
+function san(){
+ const O=x=>x&&typeof x==='object'&&!Array.isArray(x),N=v=>{v=+v;return isFinite(v)?v:0};
+ for(const k of['goals','ex','pl','ses','fp'])D[k]=Array.isArray(D[k])?D[k].filter(O):[];
+ D.cats=Array.isArray(D.cats)?D.cats.filter(O):DEF().cats;
+ if(D.arch!==undefined)D.arch=Array.isArray(D.arch)?D.arch.filter(O):[];
+ for(const k of['days','meas','pf','fl'])if(!O(D[k]))D[k]={};
+ if(!O(D.set))D.set=DEF().set;
+ for(const k of['days','meas'])for(const d in D[k])if(!O(D[k][d]))delete D[k][d];
+ for(const d in D.fl){const a=D.fl[d];if(!Array.isArray(a)){delete D.fl[d];continue}
+  D.fl[d]=a.filter(O).map(m=>{m.it=Array.isArray(m.it)?m.it.filter(O):[];m.it.forEach(i=>{for(const q of['g','k','p','f','c'])i[q]=N(i[q])});return m}).filter(m=>m.it.length)}
+ D.fp.forEach(x=>{for(const q of['k','p','f','c'])x[q]=N(x[q]);if(x.ing!==undefined){x.ing=Array.isArray(x.ing)?x.ing.filter(O):[];x.ing.forEach(i=>{for(const q of['g','k','p','f','c'])i[q]=N(i[q])})}})}
+function mig(){san();for(const k in D.meas){const m=D.meas[k];if(m.b!=null){m.bl=m.br=m.b;delete m.b}}D.pl.forEach(p=>{if(!p.from){p.from=today();mg=true}});if(!D.set.t0){D.set.t0=(D.goals[0]&&D.goals[0].from)||today();mg=true}}
 /* замеры тела */
 function mchg(){
  const ks=Object.keys(D.meas).sort();if(!ks.length)return null;
@@ -258,9 +286,9 @@ function vPre(){
 function vRun(){
  const s=R.st[R.i],pr=Math.round((R.i+(R.ph==='w'?0:1))/R.st.length*100),bar=`<div class="rb" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pr}"><i style="width:${pr}%"></i></div>`;
  if(R.ph==='w'){const x=exn(s.e),v=R.ov[s.e]!=null?R.ov[s.e]:R.w[x.c],last=R.i===R.st.length-1;
-  return `<div class="run">${bar}<div class="mut">Шаг ${R.i+1} из ${R.st.length} · ${esc(cn(x.c))}</div><h1>${esc(x.n)}</h1><p class="desc">${esc(x.d)}</p><div class="mut">Подход ${s.k} из ${s.R}</div><div class="timer sm" id="tm">0:00</div><div class="cells" style="grid-template-columns:1fr 1fr"><label>Повторы<input id="rp" class="num" type="number" inputmode="numeric" min="0"></label><label>Вес, кг<input id="rw" class="num" inputmode="decimal" value="${v??''}"></label></div>${last?'<div class="mut" style="margin-bottom:6px">Последний подход: введите повторы и нажмите «Завершить тренировку».</div><button class="pri" data-a="fin">Завершить тренировку</button>':'<button class="pri" data-a="dn">Готово</button><div class="acts"><button data-a="fin">Завершить тренировку</button></div>'}</div>`}
+  return `<div class="run">${bar}<div class="mut">Шаг ${R.i+1} из ${R.st.length} · ${esc(cn(x.c))}</div><h1>${esc(x.n)}</h1><p class="desc">${esc(x.d)}</p><div class="mut">Подход ${s.k} из ${s.R}</div><div class="timer sm" id="tm">0:00</div><div class="cells" style="grid-template-columns:1fr 1fr"><label>Повторы<input id="rp" class="num" type="number" inputmode="numeric" min="0"></label><label>Вес, кг<input id="rw" class="num" inputmode="decimal" value="${v??''}"></label></div>${last?'<div class="mut" style="margin-bottom:6px">Последний подход: введите повторы и нажмите «Завершить тренировку».</div><button class="pri" data-a="fin">Завершить тренировку</button>':'<button class="pri" data-a="dn">Готово</button>'}</div>`}
  const n=R.st[R.i+1],x=exn(n.e),chg=exn(s.e).c!==x.c;
- return `<div class="run">${bar}<div class="mut">Отдых</div><div class="timer" id="tm">0:00</div><div class="row" style="flex-wrap:wrap"><span class="mut">Дальше · ${esc(cn(x.c))} · подход ${n.k} из ${n.R}</span>${chg?'<span class="tag">смена группы</span>':''}</div><h1>${esc(x.n)}</h1><p class="desc">${esc(x.d)}</p><div class="acts"><button class="pri" data-a="go2">Старт — я отдохнул</button><button data-a="fin">Завершить тренировку</button></div></div>`}
+ return `<div class="run">${bar}<div class="mut">Отдых</div><div class="timer" id="tm">0:00</div><div class="row" style="flex-wrap:wrap"><span class="mut">Дальше · ${esc(cn(x.c))} · подход ${n.k} из ${n.R}</span>${chg?'<span class="tag">смена группы</span>':''}</div><h1>${esc(x.n)}</h1><p class="desc">${esc(x.d)}</p><div class="acts"><button class="pri" data-a="go2">Старт — я отдохнул</button></div></div>`}
 const mean=a=>a.length?a.reduce((m,x)=>m+x,0)/a.length:0;
 function render(){
  $('#app').innerHTML=VIEW();
@@ -286,20 +314,22 @@ const catNames=()=>document.querySelectorAll('#cl input').forEach(i=>{const c=D.
 function openCats(){
  sheet(`<h2>Категории</h2><div id="cl">${D.cats.map(c=>`<div class="row"><input data-cid="${c.id}" value="${esc(c.n)}"><button class="ic" data-a="cx" data-id="${c.id}" aria-label="Удалить">✕</button></div>`).join('')}</div><button data-a="ca">+ Категория</button><button class="pri" data-a="cs">Сохранить</button><div class="mut">Удалить можно только пустую категорию.</div>`)}
 function dispatch(a,d,el){
- const top=['tab','back','pre','pe','bank','st','dn','go2','fin'].includes(a);
+ const top=['tab','back','pre','pe','bank','st','dn','go2','fin','fprod'].includes(a);
  switch(a){
-  case 'tab':ui.tab=d.t;ui.sv='';render();break;
+  case 'tab':ui.tab=d.t;ui.sv='';if(d.t==='food')ui.fd=today();render();break;
   case 'back':E=null;P=null;ui.sv='';render();break;
   case 'bank':ui.sv='bank';render();break;
   case 'pre':{const p=D.pl.find(x=>x.id===d.id);P={p,w:{}};pcats(p).forEach(c=>P.w[c]=lastW(c));ui.tab='tr';ui.sv='pre';render();break}
-  case 'st':{const w={};for(const c in P.w)w[c]=num(P.w[c])||0;
+  case 'st':{const w={};for(const c in P.w)w[c]=Math.min(num(P.w[c])||0,1000);
    R={p:P.p,st:steps(P.p),i:0,ph:'w',w,ov:{},sets:[],rs:[],t0:Date.now(),ws:Date.now()+2000,rt:0};
    if(!R.st.length){R=null;return}
    try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>wl=l).catch(()=>{})}catch(e){}
    saveR();try{TG&&TG.enableClosingConfirmation()}catch(e){}ui.sv='';render();break}
-  case 'dn':{const rp=$('#rp'),r=parseInt(rp.value);if(isNaN(r)||r<0){rp.style.borderColor='var(--r)';return}const n=recSet(r);if(R.i===R.st.length-1){finish();break}R.ph='r';R.rt=n;saveR();render();break}
+  case 'dn':case 'dn0':{const rp=$('#rp');if(!rp||R.ph!=='w'){close();return}const r=repv(rp);if(isNaN(r)||r<0){rp.style.borderColor='var(--r)';return}
+   if(a==='dn'&&r===0){sheet(`<h2>0 повторов</h2><p class="mut" style="margin:0 0 8px">Такой подход не засчитывается. Что сделать?</p><button class="pri" data-a="dn0">Пропустить подход</button><button data-a="fin0">Завершить тренировку</button><button data-a="cl">Вернуться</button>`);break}
+   if(a==='dn0')close();const n=recSet(r);if(R.i===R.st.length-1){finish();break}R.ph='r';R.rt=n;saveR();render();break}
   case 'go2':R.rs.push((Date.now()-R.rt)/1000);R.i++;R.ph='w';R.ws=Date.now()+2000;saveR();render();break;
-  case 'fin':{if(R.ph==='w'){const r=parseInt($('#rp').value),last=R.i===R.st.length-1;if(!isNaN(r)&&r>=0)recSet(r);else if(last)recSet(0)}finish();break}
+  case 'fin':case 'fin0':{if(a==='fin0')close();if(R.ph==='w'){const r=repv($('#rp')),last=R.i===R.st.length-1;if(!isNaN(r)&&r>=0)recSet(r);else if(last)recSet(0)}finish();break}
   case 'pe':E=d.id?JSON.parse(JSON.stringify(D.pl.find(x=>x.id===d.id))):{id:uid(),n:'',days:[],cats:[],it:[]};E.isNew=!d.id;ui.tab='tr';ui.sv='pe';render();break;
   case 'tg':{const v=d.k==='days'?+d.v:d.v,a2=E[d.k],i=a2.indexOf(v);if(i>=0)a2.splice(i,1);else a2.push(v);render();break}
   case 'mu':case 'md':{const i=+d.i,j=a==='mu'?i-1:i+1,it=E.it;if(j>=0&&j<it.length){[it[i],it[j]]=[it[j],it[i]];render()}break}
@@ -322,9 +352,9 @@ function dispatch(a,d,el){
   case 'sed':openSes(d.id);break;
   case 'ssv':{const s=D.ses.find(x=>x.id===d.id);if(!s)return;const cats=[...new Set(s.s.map(x=>x.c))],nw={};
    const ow={};cats.forEach(c=>{ow[c]=modeW(s.s.filter(x=>x.c===c));const v=num($('#eg'+c).value);nw[c]=v==null?ow[c]:v});
-   s.s.forEach((x,i)=>{const r=parseInt($('#er'+i).value),w=num($('#ew'+i).value);
+   s.s.forEach((x,i)=>{const r=repv($('#er'+i)),w=num($('#ew'+i).value);
     if(!isNaN(r)&&r>=0)x.r=r;
-    if(w!=null&&w!==x.w)x.w=w;else if(nw[x.c]!=null&&nw[x.c]!==ow[x.c]&&x.w===ow[x.c])x.w=nw[x.c]});
+    if(w!=null&&w<=1000&&w!==x.w)x.w=w;else if(nw[x.c]!=null&&nw[x.c]!==ow[x.c]&&x.w===ow[x.c])x.w=nw[x.c]});
    s.w=Object.assign({},s.w,nw);const ds=$('#ed').value;if(ds&&ds<=today())s.date=ds;
    save();close();render();break}
   case 'gsel':ui.sg=d.c;ui.so=0;render();break;
@@ -344,7 +374,7 @@ function dispatch(a,d,el){
   case 'ca':catNames();D.cats.push({id:uid(),n:'Новая'});openCats();break;
   case 'cx':catNames();if(D.cats.length>1&&!D.ex.some(x=>x.c===d.id))D.cats=D.cats.filter(c=>c.id!==d.id);openCats();break;
   case 'cs':catNames();save();close();render();break;
-  default:act(a,d,el)}
+  default:if(!foodAct(a,d,el))act(a,d,el)}
  if(top)window.scrollTo(0,0)}
 document.addEventListener('input',e=>{const t=e.target,f=t.dataset.f;if(!f)return;
  if(f==='pw'&&P)P.w[t.dataset.c]=t.value;else if(f==='n'&&E)E.n=t.value;else if(f==='r'&&E)E.it[+t.dataset.i].r=Math.max(1,parseInt(t.value)||1)});
@@ -385,8 +415,8 @@ function vSum(){
   return `<div class="card"><div class="row"><b>${esc(cn(c))}</b><span class="sp"></span><span class="mut">${p?'прошлый раз '+dlab(p.date):'первая запись'}</span></div><table>${[['Подходов','n',a.n],['Повторов','r',a.r],['Среднее за подход','avg',dc(fm(a.avg))],['Общий вес, кг','vol',dc(fm(a.vol))],['Отдых','rest',a.rest?tm(a.rest):'—'],['Время подхода','wt',a.wt?tm(a.wt):'—']].map(([l,k,v])=>`<tr><td>${l}</td><td><b>${v}</b>${b?dlt(k,a[k],b[k]):''}</td></tr>`).join('')}</table></div>`}).join('')+(kcal(S)>=10?`<div class="card"><div class="row"><span class="mut">Затраты на тренировку (оценка)</span><span class="sp"></span><b>≈ ${f0(kcal(S))} ккал</b></div></div>`:'')+`<button class="pri" data-a="back">Готово</button><button data-a="sed" data-id="${S.id}">Изменить данные тренировки</button>`}
 function VIEW(){
  if(R)return vRun();
- if(ui.sv)return ({bank:vBank,pe:vPe,pre:vPre,sum:vSum}[ui.sv])();
- return ui.tab==='tr'?vTr():ui.tab==='stat'?vStat():ui.tab==='prof'?vProf():vHome()}
+ if(ui.sv)return ({bank:vBank,pe:vPe,pre:vPre,sum:vSum,fprod:vProd}[ui.sv])();
+ return ui.tab==='food'?vFood():ui.tab==='tr'?vTr():ui.tab==='stat'?vStat():ui.tab==='prof'?vProf():vHome()}
 function openSes(id){
  const s=D.ses.find(x=>x.id===id);if(!s)return;
  const cats=[...new Set(s.s.map(x=>x.c))];
@@ -476,6 +506,12 @@ function vGoal(){
  if(!(g.t==='loss'||g.t==='gain')||g.w==null)return D.set.hg?'':`<div class="note">Чтобы здесь появилась шкала цели, выберите в профиле цель (похудение или набор массы) и укажите целевой вес.<button class="ic" data-a="tab" data-t="prof">Открыть профиль</button><button class="ic x" data-a="hg" aria-label="Закрыть">✕</button></div>`;
  const c=wchg();if(!c)return D.set.hg?'':'<div class="note">Внесите вес, и здесь появится шкала цели.'+'<button class="ic x" data-a="hg" aria-label="Закрыть">✕</button>'+'</div>';
  const loss=g.t==='loss',cw=c.cw,tw=g.w,s0=wAt(g.sd||g.from),sw=loss?Math.max(s0,cw):Math.min(s0,cw),tot=Math.abs(sw-tw),rem=loss?cw-tw:tw-cw,done=rem<=0,pct=done||!tot?100:Math.round(Math.max(0,Math.min(1,1-rem/tot))*100);
+ const mk=[],a0=Math.round(tw),stp=[3,5,10,20,50,100].find(x=>tot/x<=7)||100;
+ if(tot>0)for(let j=1;j<=40;j++){const w=loss?a0+stp*j:a0-stp*j;if(loss?w>=sw:w<=sw)break;const fe=Math.abs(w-tw)/tot,fs=Math.abs(sw-w)/tot;if(fe>=.1&&fs>=.1)mk.push({w,p:Math.round(fs*1000)/10,r:loss?cw<=w:cw>=w})}
+ const nx=done?null:mk.filter(m=>!m.r).sort((x,y)=>loss?y.w-x.w:x.w-y.w)[0],
+  mkl=mk.length?'<div class="gmk">'+mk.map(m=>`<span class="${m.r?'r':''}" style="left:${loss?m.p:m.p}%">${m.w}</span>`).join('')+'</div>':'',
+  tks=mk.map(m=>`<u style="left:${m.p}%"></u>`).join(''),
+  nxl=nx?`<div class="mut gnx">Ближайшая отметка ${nx.w} кг · осталось ${dc(fm(Math.abs(cw-nx.w)))} кг</div>`:'';
  const an=ui.ga?'':'an';ui.ga=true;
  let tr=gtrend(),sl=tr?tr.s:null,src='по динамике веса',few=tr?tr.n<7:true;
  if(sl==null){const bs=days(14).map(bal).filter(x=>x!=null);if(bs.length){sl=mean(bs)/7700;src='по балансу калорий';few=bs.length<7}}
@@ -488,14 +524,149 @@ function vGoal(){
    if(n>730)sub='больше двух лет';else{const dd=dt(add(today(),n));
     sub=(n<21?'≈ '+n+' '+pl(n,['день','дня','дней']):n<=365?'≈ '+Math.round(n/7)+' '+pl(Math.round(n/7),['неделя','недели','недель']):'≈ '+Math.round(n/30.4)+' '+pl(Math.round(n/30.4),['месяц','месяца','месяцев']))+' · к '+dd.toLocaleDateString('ru-RU',Object.assign({day:'numeric',month:'long'},dd.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{}))}}
   if(sl!=null)pace=`<div class="mut">${sgk(sl*7)} кг в неделю · ${src}${few?' · уточняется':''}</div>`}
- return `<div class="card goal${done?' ok':''}"><div class="row"><b>Цель: ${loss?'похудение':'набор массы'}</b><span class="sp"></span><span class="gpill">${pct}%</span></div><div class="gbar"><i class="${an}" style="width:${pct}%"></i></div><div class="row gl"><span>${dc(fm(sw))} кг</span><span class="sp"></span><span>${dc(fm(tw))} кг</span></div><div class="gbig">${main}</div><div class="gsub${sub.startsWith('Накопим')||sub.startsWith('Темп')?' gmut':''}">${sub}</div>${pace}</div>`}
+ return `<div class="card goal${done?' ok':''}"><div class="row"><b>Цель: ${loss?'похудение':'набор массы'}</b><span class="sp"></span><span class="gpill">${pct}%</span></div>${mkl}<div class="gbar"${mk.length?' style="margin-top:4px"':''}><i class="${an}" style="width:${pct}%"></i>${tks}</div><div class="row gl"><span>${dc(fm(sw))} кг</span><span class="sp"></span><span>${dc(fm(tw))} кг</span></div><div class="gbig">${main}</div><div class="gsub${sub.startsWith('Накопим')||sub.startsWith('Темп')?' gmut':''}">${sub}</div>${pace}${nxl}</div>`}
 function toast(t){const e=$('#toast');if(!e)return;e.textContent=t;e.classList.add('o');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('o'),3400)}
 function flash(sel,txt){const b=document.querySelector(sel);if(!b)return;const o=b.textContent;b.textContent=txt||'Сохранено ✓';b.classList.add('ok');try{TG&&TG.HapticFeedback&&TG.HapticFeedback.notificationOccurred('success')}catch(e){}setTimeout(()=>{if(b.isConnected){b.textContent=o;b.classList.remove('ok')}},1700)}
 /* --- экспорт: самоописывающиеся файлы --- */
+/* ===== еда: продукты, блюда, дневник ===== */
+let FD=null,DS=null;
+const r1=n=>Math.round(n*10)/10,r2=n=>Math.round(n*100)/100,n1=v=>dc(fm(v));
+const MEALS=ds=>D.fl[ds]||[],mins=s=>{const a=String(s).split(':');return(+a[0]||0)*60+(+a[1]||0)};
+const msum=m=>m.it.reduce((a,x)=>({k:a.k+x.k,p:a.p+x.p,f:a.f+x.f,c:a.c+x.c,g:a.g+x.g,n:a.n+1}),{k:0,p:0,f:0,c:0,g:0,n:0});
+const fsum=ds=>MEALS(ds).reduce((a,m)=>{const s=msum(m);return{k:a.k+s.k,p:a.p+s.p,f:a.f+s.f,c:a.c+s.c,g:a.g+s.g,n:a.n+s.n}},{k:0,p:0,f:0,c:0,g:0,n:0});
+const calc=(p,g)=>({k:r1(p.k*g/100),p:r1(p.p*g/100),f:r1(p.f*g/100),c:r1(p.c*g/100)});
+/* цели по жирам и углеводам считаются от лимита калорий и белка */
+const fgoal=ds=>{const g=goal(ds);if(!g||g.k==null)return null;const f=Math.round(g.k*.3/9);return{k:g.k,p:g.p,f,c:g.p==null?null:Math.max(0,Math.round((g.k-4*g.p-9*f)/4))}};
+/* итог дня из дневника -> калории и белок дня (их читают календарь, цель и баланс) */
+function fsync(ds){
+ const s=fsum(ds),o=D.days[ds]||{},e=Object.assign({},o);
+ if(s.n){
+  if(!e.fl){const m0=clean({k:o.k,p:o.p});if(Object.keys(m0).length)e.m0=m0;e.fl=1}
+  e.k=Math.round(s.k);e.p=Math.round(s.p);e.f=Math.round(s.f);e.c=Math.round(s.c);D.days[ds]=e}
+ else{
+  if(e.fl){delete e.fl;delete e.f;delete e.c;delete e.k;delete e.p;
+   if(e.m0){if(e.m0.k!=null)e.k=e.m0.k;if(e.m0.p!=null)e.p=e.m0.p;delete e.m0}
+   if(Object.keys(e).length)D.days[ds]=e;else delete D.days[ds]}
+  if(D.fl[ds]&&!D.fl[ds].length)delete D.fl[ds]}}
+const defT=ds=>{if(ds===today())return new Date().toTimeString().slice(0,5);const ms=MEALS(ds);return ms.length?ms[ms.length-1].t:'12:00'};
+function addEntry(ds,tt,it){
+ const ms=D.fl[ds]||(D.fl[ds]=[]);let best=null,bd=61;
+ ms.forEach(m=>{const d=Math.abs(mins(m.t)-mins(tt));if(d<bd){bd=d;best=m}});
+ if(best)best.it.push(it);else{ms.push({id:uid(),t:tt,it:[it]});ms.sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0)}
+ fsync(ds);save()}
+const fdlab=ds=>{const d=diff(ds,today()),w=dt(ds).toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});return(d===0?'Сегодня · ':d===-1?'Вчера · ':d===1?'Завтра · ':'')+w};
+/* полоски Б / Ж / У / ккал */
+function fbars(ds){
+ const s=fsum(ds),G=fgoal(ds)||{};
+ const it=(l,v,go,col,min,u)=>{
+  let cap='&nbsp;',w=0,c=col;
+  if(go!=null){w=go>0?Math.min(100,v/go*100):0;const d=Math.round(Math.abs(go-v));
+   if(min)cap=v>=go?'цель есть':'осталось '+f0(d)+u;
+   else if(v<=go)cap='осталось '+f0(d)+u;
+   else{cap='выше на '+f0(Math.round(v-go))+u;if(l==='Калории')c='var(--r)'}}
+  return `<div class="fi"><div class="row"><span>${l}</span><span class="sp"></span><b>${f0(Math.round(v))}${go!=null?`<span>/${f0(go)}</span>`:''}</b></div>${go!=null?`<div class="fbar"><i style="width:${w}%;background:${c}"></i></div>`:''}<div class="mut">${cap}</div></div>`};
+ return `<div class="fg">${it('Белки',s.p,G.p,'var(--acc)',1,' г')}${it('Жиры',s.f,G.f,'var(--y)',0,' г')}${it('Углеводы',s.c,G.c,'var(--cb)',0,' г')}${it('Калории',s.k,G.k,'var(--g)',0,'')}</div>`}
+function vFood(){
+ const ds=ui.fd||today(),ms=MEALS(ds),G=fgoal(ds);
+ return `<h1>Еда</h1><div class="fdr"><button class="nv" data-a="fdn" data-n="-1" aria-label="Предыдущий день">‹</button><input type="date" id="fdd" value="${ds}"><button class="nv" data-a="fdn" data-n="1" aria-label="Следующий день">›</button></div><div class="mut" style="text-align:center;margin:0 0 12px">${fdlab(ds)}</div><div class="card">${fbars(ds)}</div>`
+ +(!G?`<div class="note">Задайте калории и белок в профиле, тогда здесь появятся цели и остаток.<button class="ic" data-a="tab" data-t="prof">Открыть</button></div>`:'')
+ +`<button class="pri" data-a="fadd">Добавить еду</button>`
+ +(ms.length?ms.map((m,i)=>{const q=msum(m);return `<div class="card fm"><button class="fh" data-a="fmt" data-m="${m.id}"><span>${i+1}-й приём пищи</span><span class="sp"></span><span class="mut">${esc(m.t)}</span></button><div class="mut fs">Б ${n1(q.p)} · Ж ${n1(q.f)} · У ${n1(q.c)} · <b>${f0(q.k)} ккал</b> · ${n1(q.g)} г</div>${m.it.map((x,j)=>`<button class="fe" data-a="fed" data-m="${m.id}" data-j="${j}"><span class="fen">${esc(x.n)}</span><b>${f0(x.k)}</b><span class="mut">${x.q?n1(x.q)+' шт · ':''}${n1(x.g)} г · Б ${n1(x.p)} · Ж ${n1(x.f)} · У ${n1(x.c)}</span></button>`).join('')}</div>`}).join(''):`<p class="mut" style="text-align:center;margin:18px 0">В этом дне пока нет записей.</p>`)
+ +`<button data-a="fprod">Мои продукты</button>`}
+/* список продуктов: недавние сверху, дальше по алфавиту */
+function recent(){const m={};Object.keys(D.fl).sort().reverse().slice(0,90).forEach(d=>D.fl[d].forEach(ml=>ml.it.forEach(x=>{const k=d+ml.t;if(x.e&&(m[x.e]==null||k>m[x.e]))m[x.e]=k})));return m}
+function plist(q,alpha){const r=recent(),s=String(q||'').trim().toLowerCase(),a=D.fp.filter(p=>(!s||p.n.toLowerCase().includes(s))&&!(FD&&FD.mode==='ing'&&DS&&DS.id&&p.id===DS.id));
+ return a.sort((x,y)=>{const ka=alpha?'':r[x.id]||'',kb=alpha?'':r[y.id]||'';return ka<kb?1:ka>kb?-1:x.n.localeCompare(y.n,'ru')})}
+const plh=(q,a,alpha)=>{const l=plist(q,alpha);return l.length?l.map(p=>`<button class="pk" data-a="${a}" data-id="${p.id}"><span>${esc(p.n)}${p.d?' <span class="tag">блюдо</span>':''}</span><span class="mut">${f0(p.k)} ккал · Б ${n1(p.p)} · Ж ${n1(p.f)} · У ${n1(p.c)} · на 100 г</span></button>`).join(''):`<p class="mut">${D.fp.length?'Ничего не найдено.':'Здесь пока пусто. Добавьте первый продукт кнопкой ниже.'}</p>`};
+function vProd(){
+ return `<div class="row"><h1 class="sp">Мои продукты</h1><button class="ic" data-a="back">Назад</button></div><input id="fq2" placeholder="Поиск" value="${esc(ui.fq2||'')}" autocomplete="off"><div id="fpl2">${plh(ui.fq2,'fpe',1)}</div><button class="pri" data-a="fnew">Новый продукт</button><button data-a="fdsh">Новое блюдо</button>`}
+function openPick(){
+ const ing=FD.mode==='ing';
+ sheet(`<h2>${ing?'Ингредиент':'Добавить еду'}</h2><input id="fq" placeholder="Поиск по моим продуктам" value="${esc(FD.q||'')}" autocomplete="off"><div id="fpl">${plh(FD.q,ing?'fing':'fpick')}</div>${ing?'<button data-a="dback">Назад к блюду</button>':'<button data-a="fnew">Новый продукт</button><button data-a="fdsh">Новое блюдо</button><button data-a="cl">Закрыть</button>'}`)}
+function openQty(p){
+ const ds=FD.ds,r=D.days[ds]||{},mn=r.k!=null&&!r.fl;
+ FD.p=p;if(FD.pid!==p.id){FD.pid=p.id;FD.u=p.pc&&p.pu?'pc':'g';FD.qv='';FD.tv=defT(ds)}
+ const pc=FD.u==='pc'&&p.pc;
+ sheet(`<h2>${esc(p.n)}</h2><div class="mut" style="margin:-8px 0 10px">На 100 г: ${f0(p.k)} ккал · Б ${n1(p.p)} · Ж ${n1(p.f)} · У ${n1(p.c)}</div>${p.pc?`<div class="chips"><button class="chip${pc?'':' on'}" data-a="fu" data-u="g">граммы</button><button class="chip${pc?' on':''}" data-a="fu" data-u="pc">штуки (1 шт = ${n1(p.pc)} г)</button></div>`:''}<label>${pc?'Количество, шт':'Вес, г'}<input id="fgq" inputmode="decimal" value="${esc(FD.qv)}" autocomplete="off"></label><div class="mut" id="fpv" style="margin:-4px 0 10px">&nbsp;</div><label>Время<input type="time" id="fgt" value="${esc(FD.tv)}"></label>${mn?`<div class="note">В этом дне уже введён итог: ${f0(r.k)} ккал${r.p!=null?', '+f0(r.p)+' г белка':''}. Записи из дневника заменят его.</div>`:''}<div class="mut" id="em"></div><button class="pri" data-a="fadd2">Добавить</button><button data-a="cl">Отмена</button>`);fprev()}
+function fprev(){const e=$('#fpv');if(!e||!FD||!FD.p)return;const p=FD.p,pc=FD.u==='pc'&&p.pc,q=num($('#fgq').value);if(q==null||q<=0){e.innerHTML='&nbsp;';return}const g=pc?q*p.pc:q,x=calc(p,g);e.textContent=(pc?n1(g)+' г · ':'')+f0(x.k)+' ккал · Б '+n1(x.p)+' · Ж '+n1(x.f)+' · У '+n1(x.c)}
+function fevp(){const e=$('#fpv');if(!e||!FD)return;const m=MEALS(FD.ds).find(x=>x.id===FD.m),x=m&&m.it[FD.j],g=num($('#feg').value);if(!x||g==null||g<=0){e.innerHTML='&nbsp;';return}const f=g/x.g;e.textContent=f0(x.k*f)+' ккал · Б '+n1(x.p*f)+' · Ж '+n1(x.f*f)+' · У '+n1(x.c*f)}
+function openProd(p){
+ FD=FD||{ds:ui.fd||today()};FD.pe=p?p.id:null;
+ sheet(`<h2>${p?'Продукт':'Новый продукт'}</h2><label>Название<input id="pr_n" value="${p?esc(p.n):''}" autocomplete="off"></label><div class="g2"><label>Белки, г<input id="pr_p" inputmode="decimal" value="${p?dc(p.p):''}"></label><label>Жиры, г<input id="pr_f" inputmode="decimal" value="${p?dc(p.f):''}"></label><label>Углеводы, г<input id="pr_c" inputmode="decimal" value="${p?dc(p.c):''}"></label><label>Ккал<input id="pr_k" inputmode="decimal" value="${p?dc(p.k):''}"></label></div><label>Цифры указаны на вес, г<input id="pr_w" inputmode="decimal" value="100"></label><div class="mut" style="margin:-4px 0 10px">Если на упаковке не на 100 г, укажите вес, и я пересчитаю. Если ккал пустые, посчитаю по Б/Ж/У.</div><label>1 шт = сколько г (необязательно)<input id="pr_pc" inputmode="decimal" value="${p&&p.pc?dc(p.pc):''}"></label><label class="chk"><input type="checkbox" id="pr_pu"${p&&p.pu?' checked':''}> Вводить в штуках по умолчанию</label><div class="mut" id="em"></div><button class="pri" data-a="fps">Сохранить</button>${p?'<button data-a="fpdl">Удалить продукт</button>':''}<button data-a="cl">Отмена</button>`)}
+const dtot=()=>{const t={k:0,p:0,f:0,c:0,g:0};DS.ing.forEach(x=>{const g=num(x.g)||0;t.g+=g;['k','p','f','c'].forEach(a=>t[a]+=x[a]*g/100)});return t};
+function dprev(){const e=$('#dpv');if(!e||!DS)return;const t=dtot(),w=num(DS.tw)||t.g;if(!(w>0)||!DS.ing.length){e.innerHTML='&nbsp;';return}e.textContent='На 100 г блюда: '+f0(t.k*100/w)+' ккал · Б '+n1(t.p*100/w)+' · Ж '+n1(t.f*100/w)+' · У '+n1(t.c*100/w)}
+const dsCap=()=>{const a=$('#dn'),b=$('#dtw');if(a&&DS)DS.n=a.value;if(b&&DS)DS.tw=b.value};
+function openDish(){
+ sheet(`<h2>${DS.id?'Блюдо':'Новое блюдо'}</h2><label>Название<input id="dn" value="${esc(DS.n)}" autocomplete="off"></label><div class="mut" style="margin-bottom:6px">Состав: вес каждого продукта в сыром виде, г</div>${DS.ing.map((x,i)=>`<div class="row"><span class="sp">${esc(x.n)}</span><input class="ig" data-i="${i}" inputmode="decimal" value="${esc(x.g)}" placeholder="г" style="width:84px;margin:0 0 6px"><button class="ic" data-a="dix" data-i="${i}" aria-label="Убрать">✕</button></div>`).join('')}<button data-a="dia">Добавить ингредиент</button><label>Готовый вес всего блюда, г<input id="dtw" inputmode="decimal" value="${esc(DS.tw)}" placeholder="если пусто — сумма ингредиентов"></label><div class="mut" id="dpv" style="margin:-4px 0 10px">&nbsp;</div><div class="mut" id="em"></div><button class="pri" data-a="dss">Сохранить</button>${DS.id?'<button data-a="fpdl">Удалить блюдо</button>':''}<button data-a="cl">Отмена</button>`);dprev()}
+function openMeal(m){FD=FD||{};FD.m=m.id;FD.ds=ui.fd||today();sheet(`<h2>Приём пищи</h2><label>Время<input type="time" id="fmtm" value="${esc(m.t)}"></label><div class="mut" id="em"></div><button class="pri" data-a="fmts">Сохранить</button><button data-a="fmdl">Удалить приём пищи</button><button data-a="cl">Отмена</button>`)}
+function fdone(p){/* после сохранения нового продукта: сразу к вводу веса, если пришли из «Добавить еду» */
+ if(FD&&FD.from==='pick'&&p){FD.pid=null;FD.mode='';openQty(p)}else{close();render()}}
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.id&&!t.classList)return;
+ if(t.id==='fq'&&FD){FD.q=t.value;const l=$('#fpl');if(l)l.innerHTML=plh(t.value,FD.mode==='ing'?'fing':'fpick')}
+ else if(t.id==='fq2'){ui.fq2=t.value;const l=$('#fpl2');if(l)l.innerHTML=plh(t.value,'fpe',1)}
+ else if(t.id==='fgq'){if(FD)FD.qv=t.value;fprev()}
+ else if(t.id==='feg')fevp();
+ else if(t.id==='dn'&&DS)DS.n=t.value;
+ else if(t.id==='dtw'&&DS){DS.tw=t.value;dprev()}
+ else if(t.classList&&t.classList.contains('ig')&&DS){DS.ing[+t.dataset.i].g=t.value;dprev()}});
+function foodAct(a,d,el){
+ const ds=ui.fd||today(),nz=id=>{const s=$(id).value.trim();return s===''?0:num(s)};
+ switch(a){
+  case 'fdn':ui.fd=add(ds,+d.n);render();return true;
+  case 'gof':close();ui.tab='food';ui.sv='';ui.fd=d.d;render();window.scrollTo(0,0);return true;
+  case 'fadd':FD={ds,q:'',mode:'',from:'pick'};openPick();return true;
+  case 'fpick':{const p=D.fp.find(x=>x.id===d.id);if(!p)return true;FD.pid=null;openQty(p);return true}
+  case 'fu':{FD.qv=$('#fgq').value;FD.tv=$('#fgt').value;FD.u=d.u;openQty(FD.p);return true}
+  case 'fadd2':{const p=FD.p,pc=FD.u==='pc'&&p.pc,q=num($('#fgq').value),tt=$('#fgt').value||defT(FD.ds);
+   if(bad([['#fgq',q!=null&&q>0&&q<=(pc?200:5000)]],pc?'Укажите количество от 0,1 до 200 шт':'Укажите вес от 1 до 5000 г'))return true;
+   const g=r1(pc?q*p.pc:q),x=calc(p,g),it={e:p.id,n:p.n,g,k:x.k,p:x.p,f:x.f,c:x.c};if(pc)it.q=q;
+   addEntry(FD.ds,tt,it);close();render();toast('Добавлено');return true}
+  case 'fed':{const m=MEALS(ds).find(x=>x.id===d.m),x=m&&m.it[+d.j];if(!x)return true;FD=Object.assign(FD||{},{ds,m:d.m,j:+d.j});
+   sheet(`<h2>${esc(x.n)}</h2><label>Вес, г<input id="feg" inputmode="decimal" value="${dc(x.g)}"></label><div class="mut" id="fpv" style="margin:-4px 0 10px">&nbsp;</div><div class="mut" id="em"></div><button class="pri" data-a="fes">Сохранить</button><button data-a="fedl">Удалить</button><button data-a="cl">Отмена</button>`);fevp();return true}
+  case 'fes':{const m=MEALS(FD.ds).find(x=>x.id===FD.m),x=m&&m.it[FD.j],g=num($('#feg').value);if(!x)return true;
+   if(bad([['#feg',g!=null&&g>0&&g<=5000]],'Укажите вес от 1 до 5000 г'))return true;
+   const f=g/x.g;x.k=r1(x.k*f);x.p=r1(x.p*f);x.f=r1(x.f*f);x.c=r1(x.c*f);x.g=r1(g);delete x.q;fsync(FD.ds);save();close();render();return true}
+  case 'fedl':{if(!el.dataset.cf){el.dataset.cf=1;el.textContent='Точно удалить?';return true}
+   const ms=MEALS(FD.ds),m=ms.find(x=>x.id===FD.m);if(m){m.it.splice(FD.j,1);if(!m.it.length)ms.splice(ms.indexOf(m),1)}fsync(FD.ds);save();close();render();return true}
+  case 'fmt':{const m=MEALS(ds).find(x=>x.id===d.m);if(m)openMeal(m);return true}
+  case 'fmts':{const ms=MEALS(FD.ds),m=ms.find(x=>x.id===FD.m),t=$('#fmtm').value;if(!m)return true;if(bad([['#fmtm',!!t]],'Укажите время'))return true;m.t=t;ms.sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0);save();close();render();return true}
+  case 'fmdl':{if(!el.dataset.cf){el.dataset.cf=1;el.textContent='Точно удалить?';return true}
+   const ms=MEALS(FD.ds),i=ms.findIndex(x=>x.id===FD.m);if(i>=0)ms.splice(i,1);fsync(FD.ds);save();close();render();return true}
+  case 'fprod':ui.sv='fprod';ui.fq2='';render();return true;
+  case 'fnew':FD=FD||{ds};FD.from=ui.sv==='fprod'?'':'pick';openProd();return true;
+  case 'fpe':{const p=D.fp.find(x=>x.id===d.id);if(!p)return true;FD=FD||{ds};FD.from='';if(p.d){DS={id:p.id,n:p.n,tw:p.tw!=null?String(p.tw):'',ing:JSON.parse(JSON.stringify(p.ing||[]))};DS.ing.forEach(x=>x.g=String(x.g));openDish()}else openProd(p);return true}
+  case 'fps':{const n=$('#pr_n').value.trim(),w=num($('#pr_w').value),v=['p','f','c'].map(k=>nz('#pr_'+k)),ks=$('#pr_k').value.trim(),kv=ks===''?null:num(ks),pcs=$('#pr_pc').value.trim(),pcv=pcs===''?null:num(pcs);
+   if(bad([['#pr_n',!!n],['#pr_w',w!=null&&w>=1&&w<=10000],['#pr_p',v[0]!=null],['#pr_f',v[1]!=null],['#pr_c',v[2]!=null],['#pr_k',ks===''||kv!=null],['#pr_pc',pcs===''||(pcv!=null&&pcv>0&&pcv<=5000)]],'Проверьте поля: название, числа от 0, вес от 1 до 10 000 г'))return true;
+   const s=100/w,P=r2(v[0]*s),F=r2(v[1]*s),C=r2(v[2]*s),K=ks===''?Math.round(4*P+9*F+4*C):r2(kv*s);
+   if(bad([['#pr_k',K>0||P+F+C>0||ks!=='']],'Впишите цифры. Для продукта без калорий поставьте 0 в поле ккал'))return true;
+   if(bad([['#pr_p',P+F+C<=100.5],['#pr_k',K<=950]],'Проверьте цифры: на 100 г белков, жиров и углеводов вместе не больше 100 г, ккал не больше 950'))return true;
+   const o={n,k:K,p:P,f:F,c:C};if(pcv){o.pc=pcv;if($('#pr_pu').checked)o.pu=1}
+   let np=null;if(FD&&FD.pe){const p=D.fp.find(x=>x.id===FD.pe);if(p){delete p.pc;delete p.pu;Object.assign(p,o)}}else{np=Object.assign({id:uid()},o);D.fp.push(np)}
+   save();fdone(np);return true}
+  case 'fpdl':{if(!el.dataset.cf){el.dataset.cf=1;el.textContent='Точно удалить?';return true}
+   const id=(DS&&DS.id&&$('#dn'))?DS.id:FD&&FD.pe;D.fp=D.fp.filter(x=>x.id!==id);DS=null;save();close();render();return true}
+  case 'fdsh':FD=FD||{ds};FD.from=ui.sv==='fprod'?'':'pick';DS={n:'',tw:'',ing:[]};openDish();return true;
+  case 'dia':dsCap();FD=FD||{ds};FD.mode='ing';FD.q='';openPick();return true;
+  case 'dback':FD.mode='';openDish();return true;
+  case 'fing':{const p=D.fp.find(x=>x.id===d.id);if(!p)return true;DS.ing.push({e:p.id,n:p.n,g:'',k:p.k,p:p.p,f:p.f,c:p.c});FD.mode='';openDish();return true}
+  case 'dix':dsCap();DS.ing.splice(+d.i,1);openDish();return true;
+  case 'dss':{dsCap();const n=DS.n.trim(),t=dtot(),okg=DS.ing.every(x=>num(x.g)>0),tw=String(DS.tw).trim()===''?t.g:num(DS.tw);
+   if(bad([['#dn',!!n]],'Укажите название блюда'))return true;
+   if(bad([['#dtw',tw!=null&&tw>0&&tw<=100000]],'Готовый вес: число больше нуля'))return true;
+   if(!DS.ing.length||!okg){const e=$('#em');if(e)e.textContent=!DS.ing.length?'Добавьте хотя бы один ингредиент.':'Укажите вес каждого ингредиента, г.';return true}
+   const P=r2(t.p*100/tw),F=r2(t.f*100/tw),C=r2(t.c*100/tw),K=r2(t.k*100/tw);
+   if(bad([['#dtw',P+F+C<=100.5]],'Проверьте готовый вес: на 100 г получается больше 100 г белков, жиров и углеводов'))return true;
+   const o={n,k:K,p:P,f:F,c:C,d:1,tw:r1(tw),ing:DS.ing.map(x=>Object.assign({},x,{g:num(x.g)}))};let np=null;
+   if(DS.id){const p=D.fp.find(x=>x.id===DS.id);if(p)Object.assign(p,o)}else{np=Object.assign({id:uid()},o);D.fp.push(np)}
+   DS=null;save();fdone(np);return true}
+ }
+ return false}
 const ABOUT={format:'trener-backup',version:2,
  units:{weight:'кг',length:'см',energy:'ккал',protein:'г',time:'секунды',dates:'ГГГГ-ММ-ДД'},
  sections:{
-  days:'словарь «дата -> запись дня»: w вес кг, k калории ккал, p белок г, x=1 день отмечен как пропущенный',
+  days:'словарь «дата -> запись дня»: w вес кг, k калории ккал, p белок г, x=1 день отмечен как пропущенный, f жиры г и c углеводы г (если день ведётся по дневнику еды), fl=1 калории и белок посчитаны из дневника еды, m0 прежние введённые вручную k и p',
+  fp:'мои продукты и блюда: id, n название, k ккал, p белки, f жиры, c углеводы (всё на 100 г), pc сколько г в 1 шт, pu=1 вводить в штуках; у блюда d=1, tw готовый вес г, ing состав (e id, n, g вес г, значения на 100 г)',
+  fl:'дневник еды: словарь «дата -> приёмы пищи»; приём {id, t время ЧЧ:ММ, it:[{e id продукта, n название на тот момент, g вес г, q штук (если вводили в штуках), k ккал, p белки, f жиры, c углеводы — уже посчитаны на этот вес и не меняются, если продукт потом изменить}]}',
   meas:'замеры тела по датам, см: a талия, bl бицепс левый, br бицепс правый, s плечи',
   goals:'цели, действующие с даты from: t тип (loss похудение, keep поддержание, gain набор), w целевой вес кг, k калории не больше, p белок не меньше, sd дата начала отсчёта шкалы цели',
   pf:'профиль: sex m/f, by год рождения, h рост см, act уровень активности 0-3 (без учёта тренировок)',
@@ -507,10 +678,10 @@ const ABOUT={format:'trener-backup',version:2,
   ts:'метка времени последнего сохранения (мс)'}};
 function exportJSON(){return JSON.stringify(Object.assign({_about:Object.assign({exported:new Date().toISOString()},ABOUT)},JSON.parse(ser())),null,1)}
 const q2=v=>'"'+String(v).replace(/"/g,'""')+'"',n2=v=>v==null?'':v;
-const csvDays=()=>'date,weight_kg,calories_kcal,protein_g,day_skipped\n'+Object.keys(D.days).sort().map(d=>{const r=D.days[d];return [d,n2(r.w),n2(r.k),n2(r.p),r.x?1:0].join(',')}).join('\n');
+const csvDays=()=>'date,weight_kg,calories_kcal,protein_g,day_skipped,fat_g,carbs_g\n'+Object.keys(D.days).sort().map(d=>{const r=D.days[d];return [d,n2(r.w),n2(r.k),n2(r.p),r.x?1:0,n2(r.f),n2(r.c)].join(',')}).join('\n');
 const csvMeas=()=>'date,waist_cm,biceps_left_cm,biceps_right_cm,shoulders_cm\n'+Object.keys(D.meas).sort().map(d=>{const m=D.meas[d];return [d,n2(m.a),n2(m.bl),n2(m.br),n2(m.s)].join(',')}).join('\n');
 const csvS=()=>'\uFEFFdate,workout,set_number,exercise,muscle_group,reps,weight_kg,work_seconds,rest_after_seconds\n'+D.ses.flatMap(s=>{let k=0;return s.s.map((x,i)=>x.r>0?[s.date,q2(s.pn),++k,q2(x.n||exn(x.e).n),q2(x.g||cn(x.c)),x.r,x.w,Math.round(x.t),s.rs&&s.rs[i]!=null?Math.round(s.rs[i]):''].join(','):null).filter(Boolean)}).join('\n');
-function recSet(r){const s=R.st[R.i],x=exn(s.e),w=num($('#rw').value)||0,n=Date.now();if(w!==R.w[x.c])R.ov[s.e]=w;else delete R.ov[s.e];R.sets.push({e:s.e,n:x.n,c:x.c,g:cn(x.c),r,w,t:Math.max(0,(n-R.ws)/1000)});return n}
+function recSet(r){const s=R.st[R.i],x=exn(s.e),w=Math.min(num($('#rw').value)||0,1000),n=Date.now();if(w!==R.w[x.c])R.ov[s.e]=w;else delete R.ov[s.e];R.sets.push({e:s.e,n:x.n,c:x.c,g:cn(x.c),r,w,t:Math.max(0,(n-R.ws)/1000)});return n}
 (async()=>{
  if(TG){try{TG.ready();TG.expand();TG.disableVerticalSwipes&&TG.disableVerticalSwipes()}catch(e){}}
  await load();restoreR();render();
