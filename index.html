@@ -278,7 +278,7 @@ function san(){
  for(const k of['days','meas','pf','fl'])if(!O(D[k]))D[k]={};
  if(!O(D.set))D.set=DEF().set;
  D.fc=(Array.isArray(D.fc)?D.fc:[]).filter(c=>O(c)&&typeof c.id==='string'&&c.id&&typeof c.n==='string'&&c.n.trim()).map(c=>Object.assign({id:c.id,n:c.n.slice(0,24),h:typeof c.h==='number'&&isFinite(c.h)?((Math.round(c.h)%360)+360)%360:215},c.x?{x:1}:{}));
- D.fp.forEach(x=>{if(x.fc!==undefined&&!D.fc.some(c=>c.id===x.fc))delete x.fc;if(x.tmp!==undefined){if(x.tmp===1&&typeof x.ct!=='number')x.ct=0;if(x.tmp!==1)delete x.tmp}});
+ D.fp.forEach(x=>{const okn=v=>typeof v==='number'&&isFinite(v)&&v>0;if(x.sv!==undefined&&!(okn(x.sv)&&x.sv<=1000))delete x.sv;if(x.pc!==undefined&&!okn(x.pc)){delete x.pc;delete x.pu}if(x.pu!==undefined&&(x.pu!==1||x.pc===undefined))delete x.pu;if(x.fc!==undefined&&!D.fc.some(c=>c.id===x.fc))delete x.fc;if(x.tmp!==undefined){if(x.tmp===1&&typeof x.ct!=='number')x.ct=0;if(x.tmp!==1)delete x.tmp}});
  D.goals.forEach(g=>{if(g.kd!==undefined&&!(Array.isArray(g.kd)&&g.kd.length===7&&g.kd.every(x=>typeof x==='number'&&isFinite(x)&&x>0)))delete g.kd});
  for(const k of['days','meas'])for(const d in D[k])if(!O(D[k][d]))delete D[k][d];
  for(const d in D.fl){const a=D.fl[d];if(!Array.isArray(a)){delete D.fl[d];continue}
@@ -477,19 +477,25 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&R){upd();
 const days=n=>Array.from({length:n},(_,i)=>add(today(),i-n+1)),cdays=n=>Array.from({length:n},(_,i)=>add(today(),i-n)),fd=s=>s.slice(8)+'.'+s.slice(5,7);
 const pc=()=>`<div class="mc" style="margin-top:10px">${[[7,'7 дн.'],[30,'30 дн.'],[90,'90 дн.']].map(([n,l])=>`<button class="chip${(ui.cp||30)===n?' on':''}" data-a="cper" data-n="${n}">${l}</button>`).join('')}</div>`;
 const halo='style="paint-order:stroke;stroke:var(--card);stroke-width:3px"';
+/* шкала: 2-5 «красивых» значений внутри [lo,hi], тонкая сетка и подписи слева */
+const nice=(lo,hi,cnt)=>{const span=hi-lo;if(!(span>0)||!isFinite(span))return[];const raw=span/cnt,mag=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/mag,step=(f<=1?1:f<=2?2:(f<=2.5&&mag>=1)?2.5:f<=5?5:10)*mag;let dec=0;while(dec<6&&Math.abs(step-+step.toFixed(dec))>1e-9)dec++;const out=[];for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+step*1e-9&&out.length<8;v+=step)out.push(+v.toFixed(dec));return out};
+const yg=(ts,Y,x0,x1,fmt)=>ts.map(v=>{const y=Y(v);return `<line x1="${x0}" x2="${x1}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--ln)" stroke-width="1"/><text x="${x0-5}" y="${(y+3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--mut)">${fmt(v)}</text>`}).join('');
 function lchart(){
  const n=ui.cp||30,ds=days(n),pts=ds.map((d,i)=>({i,v:D.days[d]&&D.days[d].w})).filter(p=>p.v!=null);
  if(pts.length<2)return '<p class="mut">Нужно хотя бы два замера веса за этот период.</p>';
- const gw=(goal(today())||{}).w;let lo=Math.min(...pts.map(p=>p.v)),hi=Math.max(...pts.map(p=>p.v));
+ const gw0=(goal(today())||{}).w;let lo=Math.min(...pts.map(p=>p.v)),hi=Math.max(...pts.map(p=>p.v));
+ const sp0=Math.max(hi-lo,1.5),gin=gw0!=null&&gw0>=lo-sp0*2&&gw0<=hi+sp0*2,gw=gin?gw0:null,gfar=gw0!=null&&!gin?(gw0<lo?'↓':'↑'):'';
  if(gw!=null){lo=Math.min(lo,gw);hi=Math.max(hi,gw)}
  const pad=(hi-lo||1)*.18;lo-=pad;hi+=pad;
- const X=i=>14+i/(n-1)*292,Y=v=>14+(1-(v-lo)/(hi-lo))*92,L=pts[pts.length-1];
+ const X=i=>36+i/(n-1)*270,Y=v=>14+(1-(v-lo)/(hi-lo))*92,L=pts[pts.length-1];
  return `<svg viewBox="0 0 320 132" class="lc" role="img" aria-label="График веса">`
- +(gw!=null?`<line x1="14" x2="306" y1="${Y(gw).toFixed(1)}" y2="${Y(gw).toFixed(1)}" stroke="var(--mut)" stroke-dasharray="4 4" opacity=".6"/><text x="14" y="${(Y(gw)-4).toFixed(1)}" font-size="10" fill="var(--mut)" ${halo}>цель ${dc(gw)}</text>`:'')
+ +yg(nice(lo,hi,4),Y,36,306,dc)
+ +(gw!=null?`<line x1="36" x2="306" y1="${Y(gw).toFixed(1)}" y2="${Y(gw).toFixed(1)}" stroke="var(--mut)" stroke-dasharray="4 4" opacity=".6"/><text x="38" y="${(Y(gw)-4).toFixed(1)}" font-size="10" fill="var(--mut)" ${halo}>цель ${dc(gw)}</text>`:'')
+ +(gfar?`<text x="38" y="12" font-size="10" fill="var(--mut)" ${halo}>цель ${dc(gw0)} ${gfar}</text>`:'')
  +`<polyline points="${pts.map(p=>X(p.i).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`
  +pts.map(p=>`<circle cx="${X(p.i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${p===L?4.5:2}" fill="var(--acc)"/>`).join('')
  +`<text x="${X(L.i).toFixed(1)}" y="${(Y(L.v)-9).toFixed(1)}" text-anchor="${L.i>n*.75?'end':'middle'}" font-size="12" font-weight="700" fill="var(--ink)" ${halo}>${dc(L.v)}</text>`
- +`<text x="14" y="128" font-size="10" fill="var(--mut)">${fd(ds[0])}</text><text x="306" y="128" text-anchor="end" font-size="10" fill="var(--mut)">${fd(ds[n-1])}</text></svg>`}
+ +`<text x="36" y="128" font-size="10" fill="var(--mut)">${fd(ds[0])}</text><text x="306" y="128" text-anchor="end" font-size="10" fill="var(--mut)">${fd(ds[n-1])}</text></svg>`}
 const lseg=a=>{let d='',pen=false;for(const q of a){if(!q){pen=false;continue}d+=(pen?'L':'M')+q.x.toFixed(1)+' '+q.y.toFixed(1);pen=true}return d};
 const dotr=n=>n<=7?3.6:n<=30?2.6:1.8;
 function nchart(){
@@ -497,14 +503,15 @@ function nchart(){
  const n=ui.cp||30,ds=cdays(n),k=ui.cm==='p'?'p':'k',gs=ds.map(d=>{const g=goal(d);return g&&g[k]!=null?g[k]:null}),v=ds.map(d=>D.days[d]&&D.days[d][k]!=null?D.days[d][k]:null);
  if(v.every(x=>x==null))return '<p class="mut">Нет данных за этот период.</p>';
  const all=v.concat(gs).filter(x=>x!=null);let lo=Math.min(...all),hi=Math.max(...all);const pd=(hi-lo||hi*.1||1)*.18;lo=Math.max(0,lo-pd);hi+=pd;
- const X=i=>n>1?14+i/(n-1)*292:160,Y=x=>106-(x-lo)/(hi-lo)*92,hs=n>1?146/(n-1):0;
- let gd='';gs.forEach((g,i)=>{if(g==null)return;const y=Y(g).toFixed(1);gd+=(gs[i-1]==null?'M':'L')+Math.max(14,X(i)-hs).toFixed(1)+' '+y+'L'+Math.min(306,X(i)+hs).toFixed(1)+' '+y});
+ const X=i=>n>1?36+i/(n-1)*270:171,Y=x=>106-(x-lo)/(hi-lo)*92,hs=n>1?135/(n-1):0;
+ let gd='';gs.forEach((g,i)=>{if(g==null)return;const y=Y(g).toFixed(1);gd+=(gs[i-1]==null?'M':'L')+Math.max(36,X(i)-hs).toFixed(1)+' '+y+'L'+Math.min(306,X(i)+hs).toFixed(1)+' '+y});
  const gv=gs.filter(x=>x!=null),vary=new Set(gv).size>1,gt=vary?'лимит':(k==='k'?'не больше ':'не меньше ')+gv[0];
  return `<svg viewBox="0 0 320 132" class="lc" role="img" aria-label="График питания">`
- +(gd?`<path d="${gd}" fill="none" stroke="var(--ink)" stroke-dasharray="4 4" opacity=".55"/><text x="14" y="${Math.max(10,Y(gv[0])-4).toFixed(1)}" font-size="10" fill="var(--mut)" ${halo}>${gt}</text>`:'')
+ +yg(nice(lo,hi,4),Y,36,306,v=>String(Math.round(v)))
+ +(gd?`<path d="${gd}" fill="none" stroke="var(--ink)" stroke-dasharray="4 4" opacity=".55"/><text x="38" y="${Math.max(10,Y(gv[0])-4).toFixed(1)}" font-size="10" fill="var(--mut)" ${halo}>${gt}</text>`:'')
  +`<path d="${lseg(v.map((x,i)=>x==null?null:{x:X(i),y:Y(x)}))}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity=".7"/>`
  +v.map((x,i)=>{if(x==null)return'';const g=gs[i],ok=g==null||(k==='k'?x<=g:x>=g);return `<circle cx="${X(i).toFixed(1)}" cy="${Y(x).toFixed(1)}" r="${dotr(n)}" fill="${ok?'var(--acc)':'var(--r)'}"/>`}).join('')
- +`<text x="14" y="128" font-size="10" fill="var(--mut)">${fd(ds[0])}</text><text x="306" y="128" text-anchor="end" font-size="10" fill="var(--mut)">${fd(ds[n-1])}</text></svg>`}
+ +`<text x="36" y="128" font-size="10" fill="var(--mut)">${fd(ds[0])}</text><text x="306" y="128" text-anchor="end" font-size="10" fill="var(--mut)">${fd(ds[n-1])}</text></svg>`}
 /* --- расход калорий и баланс --- */
 const ACT=[['Почти не двигаюсь','сидячая работа, учёба',1.2],['Немного двигаюсь','прогулки, лёгкая подвижность',1.375],['Часто на ногах','много ходьбы в течение дня',1.55],['Тяжёлый физический труд','',1.725]];
 const pfok=()=>{const p=D.pf||{};return !!(p.sex&&p.by&&p.h&&p.act!=null)};
@@ -520,12 +527,13 @@ function bcol(b,t){if(!t)return'var(--ink)';const a=Math.abs(b);if(t==='keep')re
 function bchart(){
  const n=ui.cp||30,ds=cdays(n),v=ds.map(bal);
  if(v.every(x=>x==null))return '<p class="mut">Нет данных: нужны профиль, вес и внесённые калории.</p>';
- const mx=Math.max(...v.filter(x=>x!=null).map(Math.abs),300)*1.15,Z=60,X=i=>n>1?14+i/(n-1)*292:160,Y=x=>Z-x/mx*48;
+ const mx=Math.max(...v.filter(x=>x!=null).map(Math.abs),300)*1.15,Z=60,X=i=>n>1?36+i/(n-1)*270:171,Y=x=>Z-x/mx*48;
  return `<svg viewBox="0 0 320 132" class="lc" role="img" aria-label="График баланса">`
- +`<line x1="14" x2="306" y1="${Z}" y2="${Z}" stroke="var(--ink)" stroke-dasharray="4 4" opacity=".45"/>`
+ +yg(nice(-mx,mx,4),Y,36,306,v=>(v>0?'+':v<0?'−':'')+Math.abs(Math.round(v)))
+ +`<line x1="36" x2="306" y1="${Z}" y2="${Z}" stroke="var(--ink)" stroke-dasharray="4 4" opacity=".45"/>`
  +`<path d="${lseg(v.map((x,i)=>x==null?null:{x:X(i),y:Y(x)}))}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity=".7"/>`
  +v.map((x,i)=>x==null?'':`<circle cx="${X(i).toFixed(1)}" cy="${Y(x).toFixed(1)}" r="${dotr(n)}" fill="${bcol(x,(goal(ds[i])||{}).t)}"/>`).join('')
- +`<text x="306" y="10" text-anchor="end" font-size="10" fill="var(--mut)" ${halo}>профицит</text><text x="306" y="118" text-anchor="end" font-size="10" fill="var(--mut)" ${halo}>дефицит</text><text x="14" y="128" font-size="10" fill="var(--mut)">${fd(ds[0])}</text><text x="306" y="128" text-anchor="end" font-size="10" fill="var(--mut)">${fd(ds[n-1])}</text></svg>`}
+ +`<text x="306" y="10" text-anchor="end" font-size="10" fill="var(--mut)" ${halo}>профицит</text><text x="306" y="118" text-anchor="end" font-size="10" fill="var(--mut)" ${halo}>дефицит</text><text x="36" y="128" font-size="10" fill="var(--mut)">${fd(ds[0])}</text><text x="306" y="128" text-anchor="end" font-size="10" fill="var(--mut)">${fd(ds[n-1])}</text></svg>`}
 function vNut(){
  const d7=cdays(7),r=d7.map(d=>D.days[d]||{}),av=k=>{const a=r.filter(x=>x[k]!=null).map(x=>x[k]);return a.length?Math.round(mean(a)):null},ak=av('k'),ap=av('p');
  const t=today(),g=goal(t)||{},gt=g.t,gk7=d7.map(d=>(goal(d)||{}).k).filter(x=>x!=null),e=exp(t),b=bal(t),bs=d7.map(bal).filter(x=>x!=null),sum=bs.reduce((a,x)=>a+x,0),avg=bs.length?sum/bs.length:0;
@@ -669,10 +677,11 @@ function openProd(p){
  FD=FD||{ds:ui.fd||today()};FD.pe=p?p.id:null;
  sheet(`<h2>${p?'Продукт':'Новый продукт'}</h2><label>Название<input id="pr_n" value="${p?esc(p.n):''}" autocomplete="off"></label>${fcSel('pr_fc',p?p.fc:FD&&FD.fcn)}<div class="g2"><label>Белки, г<input id="pr_p" inputmode="decimal" value="${p?dc(p.p):''}"></label><label>Жиры, г<input id="pr_f" inputmode="decimal" value="${p?dc(p.f):''}"></label><label>Углеводы, г<input id="pr_c" inputmode="decimal" value="${p?dc(p.c):''}"></label><label>Ккал<input id="pr_k" inputmode="decimal" value="${p?dc(p.k):''}"></label></div><label>Цифры указаны на вес, г<input id="pr_w" inputmode="decimal" value="100"></label><div class="mut" style="margin:-4px 0 10px">Если на упаковке не на 100 г, укажите вес, и я пересчитаю. Если ккал пустые, посчитаю по Б/Ж/У.</div><label>1 шт = сколько г (необязательно)<input id="pr_pc" inputmode="decimal" value="${p&&p.pc?dc(p.pc):''}"></label><label class="chk"><input type="checkbox" id="pr_pu"${p&&p.pu?' checked':''}> Вводить в штуках по умолчанию</label><div class="mut" id="em"></div><button class="pri" data-a="fps">Сохранить</button>${p?'<button data-a="fpdl">Удалить продукт</button>':''}<button data-a="cl">Отмена</button>`)}
 const dtot=()=>{const t={k:0,p:0,f:0,c:0,g:0};DS.ing.forEach(x=>{const g=num(x.g)||0;t.g+=g;['k','p','f','c'].forEach(a=>t[a]+=x[a]*g/100)});return t};
-function dprev(){const e=$('#dpv');if(!e||!DS)return;const t=dtot(),w=num(DS.tw)||t.g;if(!(w>0)||!DS.ing.length){e.innerHTML='&nbsp;';return}e.textContent='На 100 г блюда: '+f0(t.k*100/w)+' ккал · Б '+n1(t.p*100/w)+' · Ж '+n1(t.f*100/w)+' · У '+n1(t.c*100/w)}
-const dsCap=()=>{const a=$('#dn'),b=$('#dtw'),c=$('#dfc');if(a&&DS)DS.n=a.value;if(b&&DS)DS.tw=b.value;if(c&&DS)DS.fc=c.value};
+function dprev(){const e=$('#dpv');if(!e||!DS)return;const t=dtot(),w=num(DS.tw)||t.g;if(!(w>0)||!DS.ing.length){e.innerHTML='&nbsp;';const q=$('#dpq');if(q)q.textContent='Если указать, блюдо можно вносить в штуках: 1 шт = готовый вес ÷ порций.';return}e.textContent='На 100 г блюда: '+f0(t.k*100/w)+' ккал · Б '+n1(t.p*100/w)+' · Ж '+n1(t.f*100/w)+' · У '+n1(t.c*100/w);
+ const q=$('#dpq'),sv=String(DS.sv==null?'':DS.sv).trim()===''?null:num(DS.sv);if(q){if(sv!=null&&sv>0&&w/sv>=0.05){const g=w/sv;q.textContent='1 шт = '+n1(g)+' г: '+f0(t.k/sv)+' ккал · Б '+n1(t.p/sv)+' · Ж '+n1(t.f/sv)+' · У '+n1(t.c/sv)}else q.textContent='Если указать, блюдо можно вносить в штуках: 1 шт = готовый вес ÷ порций.'}}
+const dsCap=()=>{const a=$('#dn'),b=$('#dtw'),c=$('#dfc'),s=$('#dsv');if(a&&DS)DS.n=a.value;if(b&&DS)DS.tw=b.value;if(c&&DS)DS.fc=c.value;if(s&&DS)DS.sv=s.value};
 function openDish(){
- sheet(`<h2>${DS.id?'Блюдо':'Новое блюдо'}</h2><label>Название<input id="dn" value="${esc(DS.n)}" autocomplete="off"></label>${fcSel('dfc',DS.fc)}<div class="mut" style="margin-bottom:6px">Состав: вес каждого продукта в сыром виде, г</div>${DS.ing.map((x,i)=>`<div class="row"><span class="sp">${esc(x.n)}</span><input class="ig" data-i="${i}" inputmode="decimal" value="${esc(x.g)}" placeholder="г" style="width:84px;margin:0 0 6px"><button class="ic" data-a="dix" data-i="${i}" aria-label="Убрать">✕</button></div>`).join('')}<button data-a="dia">Добавить ингредиент</button><label>Готовый вес всего блюда, г<input id="dtw" inputmode="decimal" value="${esc(DS.tw)}" placeholder="если пусто — сумма ингредиентов"></label><div class="mut" id="dpv" style="margin:-4px 0 10px">&nbsp;</div><div class="mut" id="em"></div><button class="pri" data-a="dss">Сохранить</button>${DS.id?'<button data-a="fpdl">Удалить блюдо</button>':''}<button data-a="cl">Отмена</button>`);dprev()}
+ sheet(`<h2>${DS.id?'Блюдо':'Новое блюдо'}</h2><label>Название<input id="dn" value="${esc(DS.n)}" autocomplete="off"></label>${fcSel('dfc',DS.fc)}<div class="mut" style="margin-bottom:6px">Состав: вес каждого продукта в сыром виде, г</div>${DS.ing.map((x,i)=>`<div class="row"><span class="sp">${esc(x.n)}</span><input class="ig" data-i="${i}" inputmode="decimal" value="${esc(x.g)}" placeholder="г" style="width:84px;margin:0 0 6px"><button class="ic" data-a="dix" data-i="${i}" aria-label="Убрать">✕</button></div>`).join('')}<button data-a="dia">Добавить ингредиент</button><label>Готовый вес всего блюда, г<input id="dtw" inputmode="decimal" value="${esc(DS.tw)}" placeholder="если пусто — сумма ингредиентов"></label><div class="mut" id="dpv" style="margin:-4px 0 10px">&nbsp;</div><label>Порций в блюде (необязательно)<input id="dsv" inputmode="decimal" value="${esc(DS.sv==null?'':DS.sv)}" placeholder="например 1: тогда можно вносить «1 шт»"></label><div class="mut" id="dpq" style="margin:-4px 0 10px">Если указать, блюдо можно вносить в штуках: 1 шт = готовый вес ÷ порций.</div><div class="mut" id="em"></div><button class="pri" data-a="dss">Сохранить</button>${DS.id?'<button data-a="fpdl">Удалить блюдо</button>':''}<button data-a="cl">Отмена</button>`);dprev()}
 function openMeal(m){FD=FD||{};FD.m=m.id;FD.ds=ui.fd||today();sheet(`<h2>Приём пищи</h2><label>Время<input type="time" id="fmtm" value="${esc(m.t)}"></label><div class="mut" id="em"></div><button class="pri" data-a="fmts">Сохранить</button><button data-a="fmdl">Удалить приём пищи</button><button data-a="cl">Отмена</button>`)}
 function fdone(p){/* после сохранения нового продукта: сразу к вводу веса, если пришли из «Добавить еду» */
  if(FD&&FD.from==='pick'&&p){FD.pid=null;FD.mode='';openQty(p)}else{close();render()}}
@@ -686,6 +695,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!t||!t.id&&!t.classLis
  else if(t.id==='ck_c'&&CK){CK.cw=t.value;ckprev()}
  else if(t.id==='ck_n'&&CK){CK.n=t.value;CK.ne=1}
  else if(t.classList&&t.classList.contains('cka')&&CK&&CK.add[+t.dataset.i]){CK.add[+t.dataset.i].g=t.value;ckprev()}
+ else if(t.id==='dsv'&&DS){DS.sv=t.value;dprev()}
  else if(t.id==='dn'&&DS)DS.n=t.value;
  else if(t.id==='dtw'&&DS){DS.tw=t.value;dprev()}
  else if(t.classList&&t.classList.contains('ig')&&DS){DS.ing[+t.dataset.i].g=t.value;dprev()}});
@@ -744,7 +754,7 @@ function foodAct(a,d,el){
    const np=Object.assign({id:uid()},o);D.fp.push(np);CK=null;save();fdone(np);return true}
   case 'fprod':ui.sv='fprod';ui.fq2='';render();return true;
   case 'fnew':FD=FD||{ds};FD.from=ui.sv==='fprod'||ui.sv==='fcv'?'':'pick';FD.fcn=ui.sv==='fcv'?ui.fcid:null;openProd();return true;
-  case 'fpe':{const p=D.fp.find(x=>x.id===d.id);if(!p)return true;FD=FD||{ds};FD.from='';if(p.d){DS={id:p.id,n:p.n,fc:p.fc||'',tw:p.tw!=null?String(p.tw):'',ing:JSON.parse(JSON.stringify(p.ing||[]))};DS.ing.forEach(x=>x.g=String(x.g));openDish()}else openProd(p);return true}
+  case 'fpe':{const p=D.fp.find(x=>x.id===d.id);if(!p)return true;FD=FD||{ds};FD.from='';if(p.d){DS={id:p.id,n:p.n,fc:p.fc||'',sv:p.sv!=null?String(p.sv):'',tw:p.tw!=null?String(p.tw):'',ing:JSON.parse(JSON.stringify(p.ing||[]))};DS.ing.forEach(x=>x.g=String(x.g));openDish()}else openProd(p);return true}
   case 'fps':{const n=$('#pr_n').value.trim(),w=num($('#pr_w').value),v=['p','f','c'].map(k=>nz('#pr_'+k)),ks=$('#pr_k').value.trim(),kv=ks===''?null:num(ks),pcs=$('#pr_pc').value.trim(),pcv=pcs===''?null:num(pcs);
    if(bad([['#pr_n',!!n],['#pr_w',w!=null&&w>=1&&w<=10000],['#pr_p',v[0]!=null],['#pr_f',v[1]!=null],['#pr_c',v[2]!=null],['#pr_k',ks===''||kv!=null],['#pr_pc',pcs===''||(pcv!=null&&pcv>0&&pcv<=5000)]],'Проверьте поля: название, числа от 0, вес от 1 до 10 000 г'))return true;
    const s=100/w,P=r2(v[0]*s),F=r2(v[1]*s),C=r2(v[2]*s),K=ks===''?Math.round(4*P+9*F+4*C):r2(kv*s);
@@ -757,20 +767,24 @@ function foodAct(a,d,el){
    save();fdone(np);return true}
   case 'fpdl':{if(!el.dataset.cf){el.dataset.cf=1;el.textContent='Точно удалить?';return true}
    const id=(DS&&DS.id&&$('#dn'))?DS.id:FD&&FD.pe;D.fp=D.fp.filter(x=>x.id!==id);DS=null;save();close();render();return true}
-  case 'fdsh':FD=FD||{ds};FD.from=ui.sv==='fprod'||ui.sv==='fcv'?'':'pick';DS={n:'',fc:'',tw:'',ing:[]};openDish();return true;
+  case 'fdsh':FD=FD||{ds};FD.from=ui.sv==='fprod'||ui.sv==='fcv'?'':'pick';DS={n:'',fc:'',sv:'',tw:'',ing:[]};openDish();return true;
   case 'dia':dsCap();FD=FD||{ds};FD.mode='ing';FD.q='';openPick();return true;
   case 'dback':FD.mode='';openDish();return true;
   case 'fing':{const p=D.fp.find(x=>x.id===d.id);if(!p)return true;DS.ing.push({e:p.id,n:p.n,g:'',k:p.k,p:p.p,f:p.f,c:p.c});FD.mode='';openDish();return true}
   case 'dix':dsCap();DS.ing.splice(+d.i,1);openDish();return true;
-  case 'dss':{dsCap();const n=DS.n.trim(),t=dtot(),okg=DS.ing.every(x=>num(x.g)>0),tw=String(DS.tw).trim()===''?t.g:num(DS.tw);
+  case 'dss':{if(!DS)return true;dsCap();const n=DS.n.trim(),t=dtot(),okg=DS.ing.every(x=>num(x.g)>0),tw=String(DS.tw).trim()===''?t.g:num(DS.tw);
    if(bad([['#dn',!!n]],'Укажите название блюда'))return true;
    if(bad([['#dtw',tw!=null&&tw>0&&tw<=100000]],'Готовый вес: число больше нуля'))return true;
+   const svs=String(DS.sv==null?'':DS.sv).trim(),sv=svs===''?null:num(DS.sv);
+   if(bad([['#dsv',svs===''||(sv!=null&&sv>0&&sv<=1000)]],'Порций в блюде: число больше нуля'))return true;
+   if(bad([['#dsv',sv==null||r1(tw/sv)>0]],'Слишком много порций для такого веса'))return true;
    if(!DS.ing.length||!okg){const e=$('#em');if(e)e.textContent=!DS.ing.length?'Добавьте хотя бы один ингредиент.':'Укажите вес каждого ингредиента, г.';return true}
    const P=r2(t.p*100/tw),F=r2(t.f*100/tw),C=r2(t.c*100/tw),K=r2(t.k*100/tw);
    if(bad([['#dtw',P+F+C<=100.5]],'Проверьте готовый вес: на 100 г получается больше 100 г белков, жиров и углеводов'))return true;
    const o={n,k:K,p:P,f:F,c:C,d:1,tw:r1(tw),ing:DS.ing.map(x=>Object.assign({},x,{g:num(x.g)}))};let np=null;
    if(DS.fc&&fcOf(DS.fc))o.fc=DS.fc;
-   if(DS.id){const p=D.fp.find(x=>x.id===DS.id);if(p){if($('#dfc'))delete p.fc;Object.assign(p,o)}}else{np=Object.assign({id:uid()},o);D.fp.push(np)}
+   if(sv!=null){o.sv=sv;o.pc=r1(tw/sv);o.pu=1}
+   if(DS.id){const p=D.fp.find(x=>x.id===DS.id);if(p){if($('#dfc'))delete p.fc;if(p.sv!==undefined){delete p.sv;delete p.pc;delete p.pu}Object.assign(p,o)}}else{np=Object.assign({id:uid()},o);D.fp.push(np)}
    DS=null;save();fdone(np);return true}
  }
  return false}
@@ -778,7 +792,7 @@ const ABOUT={format:'trener-backup',version:2,
  units:{weight:'кг',length:'см',energy:'ккал',protein:'г',time:'секунды',dates:'ГГГГ-ММ-ДД'},
  sections:{
   days:'словарь «дата -> запись дня»: w вес кг, k калории ккал, p белок г, x=1 день отмечен как пропущенный, f жиры г и c углеводы г (если день ведётся по дневнику еды), fl=1 калории и белок посчитаны из дневника еды, m0 прежние введённые вручную k и p',
-  fp:'мои продукты и блюда: id, n название, k ккал, p белки, f жиры, c углеводы (всё на 100 г), pc сколько г в 1 шт, pu=1 вводить в штуках; у блюда d=1, tw готовый вес г, ing состав (e id, n, g вес г, значения на 100 г); tmp=1 временный продукт после «Сварить» (показывается сверху с ⌛), ct время его создания',
+  fp:'мои продукты и блюда: id, n название, k ккал, p белки, f жиры, c углеводы (всё на 100 г), pc сколько г в 1 шт, pu=1 вводить в штуках; у блюда d=1, tw готовый вес г, ing состав (e id, n, g вес г, значения на 100 г); sv порций в блюде (тогда pc вес порции, г, и pu=1: блюдо вносится в штуках); tmp=1 временный продукт после «Сварить» (показывается сверху с ⌛), ct время его создания',
   fc:'категории продуктов (например, магазины): id, n название, h оттенок цвета 0-360, x=1 скрыта (её продукты не показываются в списках); у продукта fc id категории',
   fl:'дневник еды: словарь «дата -> приёмы пищи»; приём {id, t время ЧЧ:ММ, it:[{e id продукта, n название на тот момент, g вес г, q штук (если вводили в штуках), k ккал, p белки, f жиры, c углеводы — уже посчитаны на этот вес и не меняются, если продукт потом изменить}]}',
   meas:'замеры тела по датам, см: a талия, bl бицепс левый, br бицепс правый, s плечи',
