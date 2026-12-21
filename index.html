@@ -126,6 +126,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 <script>
 const $=s=>document.querySelector(s),fm=n=>Math.round(n*10)/10;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let lastDay=null;
 const today=()=>iso(new Date()),dt=s=>new Date(s+'T12:00:00');
 const add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
 const diff=(a,b)=>Math.round((dt(a)-dt(b))/864e5);
@@ -170,7 +171,7 @@ function st(ds){
  if(ds>t||!f||!g||g.k==null||g.p==null)return'';
  const r=D.days[ds]||{},a=r.k!=null,b=r.p!=null;
  if(ds<f&&!a&&!b)return'';
- if(ds===t&&!(a&&b)&&!r.x)return'';
+ if(ds===t&&!r.x)return'';
  const sc=sched(ds),tot=2+(sc?1:0),n=(a&&r.k<=g.k)+(b&&r.p>=g.p)+(sc&&isdone(ds)?1:0);return n===tot?'g':n?'y':'r'}
 const inc=ds=>{const f=first(),t=today();if(!f||ds<f||ds>=t||ds<add(t,-7))return false;const r=D.days[ds]||{};return !r.x&&(r.w==null||r.k==null||r.p==null)};
 function miss(){const f=first();if(!f)return null;for(let i=1;i<=7;i++){const d=add(today(),-i);if(d<f)break;const r=D.days[d]||{};if(r.x)continue;const m=[];if(r.w==null)m.push('вес');if(r.k==null)m.push('калории');if(r.p==null)m.push('белок');if(m.length)return{d,m}}return null}
@@ -265,7 +266,9 @@ const lastW=c=>{for(let i=D.ses.length-1;i>=0;i--){const s=D.ses[i];if(!vs(s).so
 let hs=null;
 function hsCheck(){try{if(TG&&TG.checkHomeScreenStatus&&TG.addToHomeScreen)TG.checkHomeScreenStatus(s=>{if(typeof s==='string'&&s!==hs){hs=s;if(!R&&!ui.sv&&!$('#sh').classList.contains('o')&&(ui.tab==='home'||ui.tab==='prof'))render()}})}catch(e){}}
 try{TG&&TG.onEvent&&TG.onEvent('homeScreenAdded',()=>{hs='added';if(!R&&!ui.sv)render()})}catch(e){}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)hsCheck()});
+function dayRoll(){if(lastDay==null||today()===lastDay)return;if(!R&&!$('#sh').classList.contains('o')&&!ui.sv&&!ui.pe&&ui.tab!=='prof')render()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){hsCheck();dayRoll()}});
+setInterval(dayRoll,60000);
 let mg=false;
 function san(){
  const O=x=>x&&typeof x==='object'&&!Array.isArray(x),N=v=>{v=+v;return isFinite(v)?v:0};
@@ -310,6 +313,7 @@ function vRun(){
  return `<div class="run">${bar}<div class="mut">Отдых</div><div class="timer" id="tm">0:00</div><div class="row" style="flex-wrap:wrap"><span class="mut">Дальше · ${esc(cn(x.c))} · подход ${n.k} из ${n.R}</span>${chg?'<span class="tag">смена группы</span>':''}</div><h1>${esc(x.n)}</h1><p class="desc">${esc(x.d)}</p><div class="acts"><button class="pri" data-a="go2">Старт — я отдохнул</button></div></div>`}
 const mean=a=>a.length?a.reduce((m,x)=>m+x,0)/a.length:0;
 function render(){
+ lastDay=today();
  $('#app').innerHTML=VIEW();
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===ui.tab));
  if(ui.nt!==ui.tab){ui.nt=ui.tab;const a=document.querySelector('#nav button.on');const n=$('#nav');if(a&&n.scrollTo)n.scrollTo({left:a.offsetLeft-(n.clientWidth-a.offsetWidth)/2,behavior:'smooth'})}
@@ -470,7 +474,7 @@ document.addEventListener('touchstart',e=>{sx=e.target.closest&&e.target.closest
 document.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)dispatch(dx>0?'spn':'spp',{})},{passive:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&R){upd();try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>wl=l).catch(()=>{})}catch(e){}}});
 /* --- графики веса и питания --- */
-const days=n=>Array.from({length:n},(_,i)=>add(today(),i-n+1)),fd=s=>s.slice(8)+'.'+s.slice(5,7);
+const days=n=>Array.from({length:n},(_,i)=>add(today(),i-n+1)),cdays=n=>Array.from({length:n},(_,i)=>add(today(),i-n)),fd=s=>s.slice(8)+'.'+s.slice(5,7);
 const pc=()=>`<div class="mc" style="margin-top:10px">${[[7,'7 дн.'],[30,'30 дн.'],[90,'90 дн.']].map(([n,l])=>`<button class="chip${(ui.cp||30)===n?' on':''}" data-a="cper" data-n="${n}">${l}</button>`).join('')}</div>`;
 const halo='style="paint-order:stroke;stroke:var(--card);stroke-width:3px"';
 function lchart(){
@@ -490,7 +494,7 @@ const lseg=a=>{let d='',pen=false;for(const q of a){if(!q){pen=false;continue}d+
 const dotr=n=>n<=7?3.6:n<=30?2.6:1.8;
 function nchart(){
  if(ui.cm==='b')return bchart();
- const n=ui.cp||30,ds=days(n),k=ui.cm==='p'?'p':'k',gs=ds.map(d=>{const g=goal(d);return g&&g[k]!=null?g[k]:null}),v=ds.map(d=>D.days[d]&&D.days[d][k]!=null?D.days[d][k]:null);
+ const n=ui.cp||30,ds=cdays(n),k=ui.cm==='p'?'p':'k',gs=ds.map(d=>{const g=goal(d);return g&&g[k]!=null?g[k]:null}),v=ds.map(d=>D.days[d]&&D.days[d][k]!=null?D.days[d][k]:null);
  if(v.every(x=>x==null))return '<p class="mut">Нет данных за этот период.</p>';
  const all=v.concat(gs).filter(x=>x!=null);let lo=Math.min(...all),hi=Math.max(...all);const pd=(hi-lo||hi*.1||1)*.18;lo=Math.max(0,lo-pd);hi+=pd;
  const X=i=>n>1?14+i/(n-1)*292:160,Y=x=>106-(x-lo)/(hi-lo)*92,hs=n>1?146/(n-1):0;
@@ -514,7 +518,7 @@ const bst=b=>Math.abs(b)<=100?'поддержание':b>0?'профицит':'�
 const sgn=n=>(n>0?'+':n<0?'−':'')+f0(Math.abs(n));
 function bcol(b,t){if(!t)return'var(--ink)';const a=Math.abs(b);if(t==='keep')return a<=150?'var(--g)':a<=400?'var(--y)':'var(--r)';const g=t==='loss'?-b:b;return g>=100?'var(--g)':g>-100?'var(--y)':'var(--r)'}
 function bchart(){
- const n=ui.cp||30,ds=days(n),v=ds.map(bal);
+ const n=ui.cp||30,ds=cdays(n),v=ds.map(bal);
  if(v.every(x=>x==null))return '<p class="mut">Нет данных: нужны профиль, вес и внесённые калории.</p>';
  const mx=Math.max(...v.filter(x=>x!=null).map(Math.abs),300)*1.15,Z=60,X=i=>n>1?14+i/(n-1)*292:160,Y=x=>Z-x/mx*48;
  return `<svg viewBox="0 0 320 132" class="lc" role="img" aria-label="График баланса">`
@@ -523,11 +527,11 @@ function bchart(){
  +v.map((x,i)=>x==null?'':`<circle cx="${X(i).toFixed(1)}" cy="${Y(x).toFixed(1)}" r="${dotr(n)}" fill="${bcol(x,(goal(ds[i])||{}).t)}"/>`).join('')
  +`<text x="306" y="10" text-anchor="end" font-size="10" fill="var(--mut)" ${halo}>профицит</text><text x="306" y="118" text-anchor="end" font-size="10" fill="var(--mut)" ${halo}>дефицит</text><text x="14" y="128" font-size="10" fill="var(--mut)">${fd(ds[0])}</text><text x="306" y="128" text-anchor="end" font-size="10" fill="var(--mut)">${fd(ds[n-1])}</text></svg>`}
 function vNut(){
- const d7=days(7),r=d7.map(d=>D.days[d]||{}),av=k=>{const a=r.filter(x=>x[k]!=null).map(x=>x[k]);return a.length?Math.round(mean(a)):null},ak=av('k'),ap=av('p');
+ const d7=cdays(7),r=d7.map(d=>D.days[d]||{}),av=k=>{const a=r.filter(x=>x[k]!=null).map(x=>x[k]);return a.length?Math.round(mean(a)):null},ak=av('k'),ap=av('p');
  const t=today(),g=goal(t)||{},gt=g.t,gk7=d7.map(d=>(goal(d)||{}).k).filter(x=>x!=null),e=exp(t),b=bal(t),bs=d7.map(bal).filter(x=>x!=null),sum=bs.reduce((a,x)=>a+x,0),avg=bs.length?sum/bs.length:0;
  const tile=(k,v,n,c)=>`<div><span class="tk">${k}</span><b class="tv"${c?` style="color:${c}"`:''}>${v}</b><span class="tn">${n||'&nbsp;'}</span></div>`;
- const bl=e==null?'':`<div class="bal"><div class="mut">Баланс, ккал</div><div class="tl c2">${tile('Сегодня',b==null?'—':sgn(b),b==null?'нужны калории':bst(b),b==null?'':bcol(b,gt))}${bs.length?tile('За 7 дней',sgn(sum),bst(avg)+(bs.length<7?' · дней: '+bs.length:''),bcol(avg,gt)):tile('За 7 дней','—','нет данных')}</div><div class="mut">расход ≈ ${f0(e)}${b==null?' · внесите калории вечером':' · съедено '+f0(D.days[t].k)}</div></div>`;
- return `<div class="card"><div class="row"><b>Питание</b><span class="sp"></span><button class="ic" data-a="ck">${ui.ck?'Скрыть график':'График'}</button></div><div class="mut" style="margin:-2px 0 0">Среднее за 7 дней</div><div class="tl c2">${tile('Калории',ak!=null?f0(ak):'—',gk7.length?(new Set(gk7).size===1?'цель до '+f0(gk7[0]):'в среднем до '+f0(mean(gk7))):'')}${tile('Белок',ap!=null?ap+' г':'—',g.p?'цель от '+g.p+' г':'')}</div>${bl}${ui.ck?`${pc()}<div class="mc" style="margin-top:8px"><button class="chip${ui.cm!=='p'&&ui.cm!=='b'?' on':''}" data-a="cmet" data-k="k">Калории</button><button class="chip${ui.cm==='p'?' on':''}" data-a="cmet" data-k="p">Белок</button>${pfok()?`<button class="chip${ui.cm==='b'?' on':''}" data-a="cmet" data-k="b">Баланс</button>`:''}</div>${nchart()}`:''}</div>`}
+ const bl=e==null?'':`<div class="bal"><div class="mut">Баланс, ккал</div><div class="tl c2">${tile('Сегодня','—','день не закончен')}${bs.length?tile('За 7 дней',sgn(sum),bst(avg)+(bs.length<7?' · дней: '+bs.length:''),bcol(avg,gt)):tile('За 7 дней','—','нет данных')}</div><div class="mut">расход ≈ ${f0(e)}${b==null?' · внесите калории вечером':' · съедено '+f0(D.days[t].k)}</div></div>`;
+ return `<div class="card"><div class="row"><b>Питание</b><span class="sp"></span><button class="ic" data-a="ck">${ui.ck?'Скрыть график':'График'}</button></div><div class="mut" style="margin:-2px 0 0">Среднее за 7 дней, без сегодняшнего</div><div class="tl c2">${tile('Калории',ak!=null?f0(ak):'—',gk7.length?(new Set(gk7).size===1?'цель до '+f0(gk7[0]):'в среднем до '+f0(mean(gk7))):'')}${tile('Белок',ap!=null?ap+' г':'—',g.p?'цель от '+g.p+' г':'')}</div>${bl}${ui.ck?`${pc()}<div class="mc" style="margin-top:8px"><button class="chip${ui.cm!=='p'&&ui.cm!=='b'?' on':''}" data-a="cmet" data-k="k">Калории</button><button class="chip${ui.cm==='p'?' on':''}" data-a="cmet" data-k="p">Белок</button>${pfok()?`<button class="chip${ui.cm==='b'?' on':''}" data-a="cmet" data-k="b">Баланс</button>`:''}</div>${nchart()}`:''}</div>`}
 function vProf(){
  const g=goalR(today())||{},s=D.set,p=D.pf||{},ok=pfok(),ed=ui.pe||!ok,b=base(today()),yr=n=>{const a=n%10,c=n%100;return a===1&&c!==11?'год':a>=2&&a<=4&&(c<10||c>=20)?'года':'лет'},age=ok?new Date().getFullYear()-p.by:0;
  const about=ed?`<div class="card"><b>О вас</b><label>Пол<select id="pfs"><option value=""${p.sex?'':' selected'}>Выберите</option><option value="m"${p.sex==='m'?' selected':''}>Мужской</option><option value="f"${p.sex==='f'?' selected':''}>Женский</option></select></label><label>Год рождения<input id="pfb" inputmode="numeric" value="${p.by??''}" placeholder="например, 1995"></label><label>Рост, см<input id="pfh" inputmode="decimal" value="${p.h??''}"></label><label>Активность в течение дня (без тренировок)<select id="pfa"><option value=""${p.act!=null?'':' selected'}>Выберите</option>${ACT.map((a,i)=>`<option value="${i}"${p.act===i?' selected':''}>${a[0]}</option>`).join('')}</select><div class="mut" id="pfd" style="margin:-4px 0 10px">${p.act!=null&&ACT[p.act]?esc(ACT[p.act][1]):''}</div></label><button class="pri" data-a="pfsave">Сохранить</button>${ok?'<button data-a="pfedit">Отмена</button>':''}<div class="mut" id="pfm" style="color:var(--r)"></div></div>`
@@ -554,7 +558,7 @@ function vGoal(){
   nxl=nx?`<div class="mut gnx">Ближайшая отметка ${nx.w} кг · осталось ${dc(fm(Math.abs(cw-nx.w)))} кг</div>`:'';
  const an=ui.ga?'':'an';ui.ga=true;
  let tr=gtrend(),sl=tr?tr.s:null,src='по динамике веса',few=tr?tr.n<7:true;
- if(sl==null){const bs=days(14).map(bal).filter(x=>x!=null);if(bs.length){sl=mean(bs)/7700;src='по балансу калорий';few=bs.length<7}}
+ if(sl==null){const bs=cdays(14).map(bal).filter(x=>x!=null);if(bs.length){sl=mean(bs)/7700;src='по балансу калорий';few=bs.length<7}}
  let main,sub='',pace='';
  if(done){main='Цель достигнута';sub=dc(fm(Math.abs(cw-s0)))+' кг от старта'}
  else{main='Осталось '+dc(fm(rem))+' кг';
